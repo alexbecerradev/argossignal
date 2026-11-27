@@ -18,3 +18,4 @@ argos-signal-proyecto.md
 criptoproject.zip
 n8n_01_ingesta_clasificacion.json
 n8n_02_medicion_impacto.json
+*.tsbuildinfo
