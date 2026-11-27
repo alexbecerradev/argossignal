@@ -1,0 +1,448 @@
+{
+  "name": "Argos B4 - Price Measurement",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B4 - Price Measurement (Argos Signal)\n**Env vars:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.\n**Flow:** Every 15 min -> query events needing +1h and +24h measurement -> fetch current price from CoinGecko -> compute pct move -> PATCH event.\n**Selection:** 1h where `move_1h_pct is null`, `published_at < now-1h`, `price_t0 not null`. 24h similar. Uses `published_at` as requested.\n**Price source:** CoinGecko simple price (free). Asset->CoinGecko id map is editable in code node.",
+        "height": 300,
+        "width": 560
+      },
+      "id": "d48dad8e-0da7-4973-a2ec-3bdaac8321e0",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "1365985d-0866-43a2-add6-61e4e9a74282",
+      "name": "Every 15 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?select=id,assets,price_t0,published_at&move_1h_pct=is.null&price_t0=not.is.null&published_at=not.is.null&published_at=lt.{{new Date(Date.now()-3600000).toISOString()}}&order=published_at.asc&limit=50",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "9c7c172e-a7ac-413a-ac27-03bf046bc059",
+      "name": "Get Pending 1h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = Array.isArray($json) ? $json : [];\nreturn rows.map(r => ({json:{...r, _window:'1h'}}));\n"
+      },
+      "id": "b6a91728-e8cf-4616-b6fc-b2fa47414de8",
+      "name": "Prepare 1h Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const MAP={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LINK:'chainlink',AVAX:'avalanche-2',ARB:'arbitrum',OP:'optimism',SUI:'sui',TON:'the-open-network',BNB:'binancecoin',LTC:'litecoin',TRX:'tron',DOT:'polkadot',MATIC:'matic-network',POL:'matic-network'};\nconst a = String(($json.assets||[])[0]||'').toUpperCase();\nconst cg = MAP[a]||null;\nreturn [{json:{...$json, coingecko_id:cg}}];\n"
+      },
+      "id": "42577da3-5660-4d18-a331-221dc548c4d8",
+      "name": "Map to CoinGecko + Fetch URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.coingecko.com/api/v3/simple/price?ids={{$json.coingecko_id}}&vs_currencies=usd",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "be13b514-0d53-4343-9c93-2e1c0a8b1ae0",
+      "name": "Fetch Current Price 1h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const orig = $('Map to CoinGecko + Fetch URL').item.json;\nconst cg = orig.coingecko_id; let priceNow = null;\ntry { priceNow = Number($json?.[cg]?.usd); if(!Number.isFinite(priceNow)||priceNow<=0) priceNow=null; } catch(e){}\nif(priceNow===null || !orig.price_t0) return [];\nconst pct = ((priceNow - Number(orig.price_t0)) / Number(orig.price_t0)) * 100;\nreturn [{json:{id:orig.id, price_1h:priceNow, move_1h_pct:Number(pct.toFixed(4))}}];\n"
+      },
+      "id": "bcccd55e-bc7a-40f8-a1be-cac684d83936",
+      "name": "Calc 1h Move",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?id=eq.{{$json.id}}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ price_1h: $json.price_1h, move_1h_pct: $json.move_1h_pct }) }}"
+      },
+      "id": "caef3516-03a5-4fd0-8df9-2d3561e54d4c",
+      "name": "Patch 1h Event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?select=id,assets,price_t0,published_at&move_24h_pct=is.null&price_t0=not.is.null&published_at=not.is.null&published_at=lt.{{new Date(Date.now()-86400000).toISOString()}}&order=published_at.asc&limit=50",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "741f938a-12ac-443c-98ec-85ed1fbef4ea",
+      "name": "Get Pending 24h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        340
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = Array.isArray($json) ? $json : [];\nreturn rows.map(r => ({json:{...r, _window:'24h'}}));\n"
+      },
+      "id": "561c6050-6021-46b0-9ce7-8b947ccba0cf",
+      "name": "Prepare 24h Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const MAP={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LINK:'chainlink',AVAX:'avalanche-2',ARB:'arbitrum',OP:'optimism',SUI:'sui',TON:'the-open-network',BNB:'binancecoin',LTC:'litecoin',TRX:'tron',DOT:'polkadot',MATIC:'matic-network',POL:'matic-network'};\nconst a = String(($json.assets||[])[0]||'').toUpperCase();\nconst cg = MAP[a]||null;\nreturn [{json:{...$json, coingecko_id:cg}}];\n"
+      },
+      "id": "c2283b9f-295b-4ed6-8a01-adbc78a48a7d",
+      "name": "Map to CoinGecko 24h",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.coingecko.com/api/v3/simple/price?ids={{$json.coingecko_id}}&vs_currencies=usd",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "cc78a599-17f5-47b4-9c60-353f3400ad98",
+      "name": "Fetch Current Price 24h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        340
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const orig = $('Map to CoinGecko 24h').item.json;\nconst cg = orig.coingecko_id; let priceNow = null;\ntry { priceNow = Number($json?.[cg]?.usd); if(!Number.isFinite(priceNow)||priceNow<=0) priceNow=null; } catch(e){}\nif(priceNow===null || !orig.price_t0) return [];\nconst pct = ((priceNow - Number(orig.price_t0)) / Number(orig.price_t0)) * 100;\nreturn [{json:{id:orig.id, price_24h:priceNow, move_24h_pct:Number(pct.toFixed(4))}}];\n"
+      },
+      "id": "51a83ea0-b0af-4e79-8ae6-79dc205e898f",
+      "name": "Calc 24h Move",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?id=eq.{{$json.id}}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ price_24h: $json.price_24h, move_24h_pct: $json.move_24h_pct }) }}"
+      },
+      "id": "5830ecd5-b3c4-4a62-9b53-2d4ee2c65053",
+      "name": "Patch 24h Event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        340
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 15 min": {
+      "main": [
+        [
+          {
+            "node": "Get Pending 1h",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Pending 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending 1h": {
+      "main": [
+        [
+          {
+            "node": "Prepare 1h Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare 1h Items": {
+      "main": [
+        [
+          {
+            "node": "Map to CoinGecko + Fetch URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to CoinGecko + Fetch URL": {
+      "main": [
+        [
+          {
+            "node": "Fetch Current Price 1h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Current Price 1h": {
+      "main": [
+        [
+          {
+            "node": "Calc 1h Move",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calc 1h Move": {
+      "main": [
+        [
+          {
+            "node": "Patch 1h Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending 24h": {
+      "main": [
+        [
+          {
+            "node": "Prepare 24h Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare 24h Items": {
+      "main": [
+        [
+          {
+            "node": "Map to CoinGecko 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to CoinGecko 24h": {
+      "main": [
+        [
+          {
+            "node": "Fetch Current Price 24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Current Price 24h": {
+      "main": [
+        [
+          {
+            "node": "Calc 24h Move",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calc 24h Move": {
+      "main": [
+        [
+          {
+            "node": "Patch 24h Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

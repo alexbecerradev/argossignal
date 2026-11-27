@@ -1,0 +1,261 @@
+{
+  "name": "Argos B3 - Market Snapshots",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B3 - Market Snapshots (Argos Signal)\n**Env vars:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.\n**Flow:** Every 15 min -> fetch Fear&Greed, CoinGecko global, Binance premiumIndex, Binance openInterest -> build snapshot -> insert into `market_snapshots`.\n**Units (critical):**\n- `funding_btc`: PERCENTAGE = Binance `lastFundingRate` * 100. Example 0.0001 -> 0.01%.\n- `oi_btc`: USD notional = `openInterest` * `markPrice`. If `markPrice` missing, store NULL (never 0).\n- `btc_dominance`: percentage 0-100 from CoinGecko.\nAll sources are free/public.",
+        "height": 320,
+        "width": 560
+      },
+      "id": "7d33e950-d559-4cd7-b8fc-ea929f9cd6dc",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "ca0b4808-4298-4984-876b-c4e06e9454e2",
+      "name": "Every 15 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.alternative.me/fng/?limit=1",
+        "options": {},
+        "sendHeaders": false
+      },
+      "id": "0e30c5c2-6d49-49f8-8325-f4e310c78b23",
+      "name": "Fear & Greed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        40
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.coingecko.com/api/v3/global",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "id": "a65cbb6c-4cfa-459b-9018-de26808bfc96",
+      "name": "CoinGecko Global",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT",
+        "options": {},
+        "sendHeaders": false
+      },
+      "id": "c608e045-cdc0-4be2-ad64-a4d88e42cf01",
+      "name": "Binance Premium Index BTCUSDT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT",
+        "options": {},
+        "sendHeaders": false
+      },
+      "id": "85a53319-21c1-44e5-a6fd-a2043c302359",
+      "name": "Binance Open Interest BTCUSDT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        460
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Build market_snapshots row. Units follow supabase_schema.sql contract.\nconst num = v => { if (v===undefined||v===null||v==='') return null; const n=Number(v); return Number.isFinite(n)?n:null; };\nconst round = (v,d) => v===null?null:Number(v.toFixed(d));\nconst fg = $('Fear & Greed').first().json || {};\nconst gl = $('CoinGecko Global').first().json || {};\nconst prem = $('Binance Premium Index BTCUSDT').first().json || {};\nconst oi = $('Binance Open Interest BTCUSDT').first().json || {};\n\nconst fear_greed = num(fg?.data?.[0]?.value);\nconst btc_dominance = num(gl?.data?.market_cap_percentage?.btc);\n\n// funding_btc: Binance lastFundingRate is a FRACTION (e.g. 0.0001 = 0.01%).\n// Store as PERCENTAGE by multiplying by 100.\nconst fundingFraction = num(prem.lastFundingRate);\nconst funding_btc = fundingFraction === null ? null : round(fundingFraction * 100, 6);\n\n// oi_btc: USD notional = openInterest (BTC contracts) * markPrice.\n// If markPrice missing, store NULL, never 0.\nconst openInterestBtc = num(oi.openInterest);\nconst markPrice = num(prem.markPrice);\nconst oi_btc = (openInterestBtc === null || markPrice === null) ? null : Math.round(openInterestBtc * markPrice);\n\nreturn [{ json: { ts: new Date().toISOString(), fear_greed, btc_dominance, funding_btc, oi_btc } }];\n"
+      },
+      "id": "0ea8cd79-e4a3-4a38-bbd5-68732b52a6f2",
+      "name": "Build Market Snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/market_snapshots",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "a68932d0-8b1b-420c-8d02-fddeab7d2ad3",
+      "name": "Insert Market Snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        250
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 15 min": {
+      "main": [
+        [
+          {
+            "node": "Fear & Greed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CoinGecko Global",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Binance Premium Index BTCUSDT",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Binance Open Interest BTCUSDT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fear & Greed": {
+      "main": [
+        [
+          {
+            "node": "Build Market Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CoinGecko Global": {
+      "main": [
+        [
+          {
+            "node": "Build Market Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Binance Premium Index BTCUSDT": {
+      "main": [
+        [
+          {
+            "node": "Build Market Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Binance Open Interest BTCUSDT": {
+      "main": [
+        [
+          {
+            "node": "Build Market Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Market Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Insert Market Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

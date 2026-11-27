@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 195 15% 4%;
+    --foreground: 160 10% 92%;
+    --card: 195 12% 6%;
+    --card-foreground: 160 10% 92%;
+    --popover: 195 14% 7%;
+    --popover-foreground: 160 10% 92%;
+    --primary: 41 78% 60%;
+    --primary-foreground: 195 30% 5%;
+    --secondary: 195 11% 11%;
+    --secondary-foreground: 160 10% 90%;
+    --muted: 195 10% 10%;
+    --muted-foreground: 167 7% 62%;
+    --accent: 195 12% 13%;
+    --accent-foreground: 160 10% 94%;
+    --destructive: 3 84% 71%;
+    --destructive-foreground: 195 30% 5%;
+    --border: 195 12% 15%;
+    --input: 195 12% 16%;
+    --ring: 41 78% 60%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(233, 180, 76, 0.055), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(95, 214, 190, 0.03), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(233, 180, 76, 0.28);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080a0b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222c30;
+    border-radius: 999px;
+    border: 2px solid #080a0b;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2f3b40;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply border border-border/80;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 42%),
+      #0c1012;
+  }
+
+  .surface-flat {
+    @apply border border-border/70 bg-ink-900;
+  }
+
+  .micro-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  .hairline {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  }
+
+  .grid-overlay {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black, transparent 78%);
+  }
+
+  .chart-tooltip {
+    @apply rounded-lg border border-border bg-popover/95 px-3 py-2 shadow-card backdrop-blur;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 32px rgba(233, 180, 76, 0.35);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Recharts: estilos fuera de @layer para que no los elimine el purge de Tailwind. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+.recharts-cartesian-axis-tick text,
+.recharts-text.recharts-cartesian-axis-tick-value {
+  font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  fill: #7f8d8a;
+}
+
+.recharts-cartesian-axis-tick tspan {
+  fill: #7f8d8a;
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(255, 255, 255, 0.055);
+}
+
+.recharts-surface:focus {
+  outline: none;
+}

@@ -1,0 +1,151 @@
+{
+  "name": "Argos B2 - Calendar Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2 - Calendar Ingestion (Argos Signal)\n**Env vars:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.\n**Editable:** Replace the \"Sample Calendar Source\" code node with an HTTP Request to a free calendar API/feed. The normalization/upsert logic expects items with `title, asset, category, scheduled_at, impact, source_url`.\n**Flow:** Schedule daily -> source (editable placeholder) -> normalize -> upsert into `calendar_events` on conflict `(title,scheduled_at)`.\n**Note:** Free calendar APIs change often; this ships with a functional demo/sample source so you can test the pipeline immediately.",
+        "height": 300,
+        "width": 560
+      },
+      "id": "a9294cfd-0fa8-450c-8644-80e7cbce2e1c",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 12
+            }
+          ]
+        }
+      },
+      "id": "2658a26a-949f-47ff-9943-8e5d5f0b96df",
+      "name": "Every 12 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// EDITABLE PLACEHOLDER SOURCE.\n// Replace this node with an HTTP Request to a free calendar API if desired.\n// Keep output shape: {title, asset, category, scheduled_at, impact, source_url}\nconst now = Date.now();\nconst day = 86400000;\nreturn [\n  {json:{title:'US CPI Release (demo)', asset:'BTC', category:'Macro', scheduled_at:new Date(now+2*day).toISOString(), impact:3, source_url:'https://www.bls.gov/schedule/news_release/cpi.htm'}},\n  {json:{title:'FOMC Rate Decision (demo)', asset:'BTC', category:'Macro', scheduled_at:new Date(now+7*day).toISOString(), impact:3, source_url:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'}},\n  {json:{title:'Ethereum Network Upgrade Window (demo)', asset:'ETH', category:'Upgrade', scheduled_at:new Date(now+5*day).toISOString(), impact:2, source_url:'https://ethereum.org/en/roadmap/'}},\n];\n"
+      },
+      "id": "939c8d00-9cf9-4c84-80d3-3787aeddd6c6",
+      "name": "Sample Calendar Source (EDIT ME)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Normalize to calendar_events schema: title, title_en, asset, category, scheduled_at, impact, source_url\nconst out=[];\nfor (const item of $input.all()) {\n  const j=item.json||{};\n  const title=String(j.title||'').trim();\n  if(!title) continue;\n  let scheduled_at=null;\n  try{ const d=new Date(j.scheduled_at||j.date||j.datetime); if(!isNaN(d.getTime())) scheduled_at=d.toISOString(); }catch(e){}\n  if(!scheduled_at) continue;\n  const impactRaw=Number(j.impact);\n  const impact=[1,2,3].includes(impactRaw)?impactRaw:(impactRaw>=3?3:impactRaw<=1?1:2);\n  out.push({json:{\n    title,\n    title_en: String(j.title_en || title).trim(),\n    asset: j.asset ? String(j.asset).toUpperCase().trim() : null,\n    category: j.category ? String(j.category).trim() : null,\n    scheduled_at,\n    impact,\n    source_url: j.source_url ? String(j.source_url).trim() : null\n  }});\n}\nreturn out;\n"
+      },
+      "id": "ca2449d2-e67f-44aa-afe8-95d2e2d53cd7",
+      "name": "Normalize Calendar Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/calendar_events?on_conflict=title,scheduled_at",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "id": "8b93a51d-0b3d-4f34-bcd6-d9ecde5f3683",
+      "name": "Upsert Calendar Event to Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 12 hours": {
+      "main": [
+        [
+          {
+            "node": "Sample Calendar Source (EDIT ME)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Calendar Source (EDIT ME)": {
+      "main": [
+        [
+          {
+            "node": "Normalize Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Upsert Calendar Event to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
