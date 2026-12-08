@@ -22,16 +22,23 @@ npm run build      # build de producción
 npm run preview    # sirve el build
 ```
 
-## Deploy en Vercel
+## Deploy
+
+### Cloudflare Pages
+
+1. Importá el repositorio en Cloudflare Pages y seleccioná el framework **Vite**.
+2. Configuración de build:
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+3. Variables de entorno (opcionales): `VITE_DATA_SOURCE` (`static` por defecto), `VITE_DATA_BASE_URL` (`/data` por defecto).
+4. La app lee JSON estáticos desde `public/data/`, así que funciona sin backend. Un pipeline externo (n8n) puede actualizar esos JSON vía GitHub API y disparar un nuevo deploy.
+
+### Vercel
 
 1. Importá el repositorio en Vercel y seleccioná el framework **Vite**.
-2. Configuración de build:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
-3. Variables de entorno (opcionales): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Si no se configuran, la app funciona con datos mock en memoria.
-4. `vercel.json` incluye un rewrite SPA para que las rutas de React Router (públicas y de auth callback) funcionen al refrescar o abrir deep links.
-5. Si habilitás Supabase Auth, configurá en Supabase **Authentication > URL Configuration** la Site URL de Vercel y agregá `https://<tu-dominio>/auth/callback` (y previews si aplica) en Redirect URLs.
+2. Configuración de build: **Build Command** `npm run build`, **Output Directory** `dist`, **Install Command** `npm install`.
+3. `vercel.json` incluye un rewrite SPA para que las rutas de React Router funcionen al refrescar o abrir deep links.
+4. Si habilitás Supabase Auth, configurá en Supabase **Authentication > URL Configuration** la Site URL y agregá `https://<tu-dominio>/auth/callback` en Redirect URLs.
 
 ## Páginas
 
@@ -60,7 +67,7 @@ Escalan sin pérdida, heredan los tokens de color y no agregan peso al bundle de
 
 ## Datos
 
-**Todo** el acceso a datos vive en `src/lib/data.ts`. Ningún componente contiene datos de ejemplo: las páginas consumen únicamente estas funciones asíncronas.
+**Todo** el acceso a datos vive en `src/lib/data.ts`. Ningún componente importa fixtures directamente; las páginas consumen estas funciones asíncronas:
 
 ```ts
 getEvents(filtros)          // Event[]
@@ -71,11 +78,27 @@ getImpactByLevel()          // ImpactByLevel[]
 getImpactStats()            // ImpactStat[]
 ```
 
-Los fixtures se generan en tiempo de carga relativos a `Date.now()` (noticias, calendario y 168 snapshots horarios), así que las horas relativas y las cuentas regresivas se ven vivas. Los tipos (`Event`, `CalendarEvent`, `MarketSnapshot`, `ImpactByLevel`, `ImpactStat`) reflejan el esquema de Supabase, incluyendo la nulabilidad de `move_1h_pct`, `move_24h_pct`, `funding_btc`, `oi_btc` y `hit_rate_24h`.
+### Fuentes de datos
 
-### Cambiar a Supabase
+`VITE_DATA_SOURCE` controla el origen (default `static`):
 
-El contrato está diseñado para reemplazar el cuerpo de cada función sin tocar componentes. Las vistas de impacto replican la semántica de `supabase_schema.sql`:
+| Fuente | Uso | Comportamiento |
+| --- | --- | --- |
+| `static` | Deploy público (Cloudflare Pages/Vercel) | Lee JSON desde `VITE_DATA_BASE_URL` (`/data` por defecto). Si el fetch falla, cae a mock con warning. |
+| `mock` | Desarrollo offline / demos | Fixtures en memoria, generados relativos a `Date.now()`. |
+| `supabase` | Lecturas directas a Supabase | Usa anon key + RLS. Si falta config, cae a mock con warning. |
+
+Los JSON estáticos viven en `public/data/`:
+
+- `events.json`, `calendar-events.json`: filas bilingües (`title`/`title_en`, `summary_es`/`summary_en`); `data.ts` localiza según `locale`.
+- `market-snapshots.json`: datos de mercado, sin idioma.
+- `impact-stats.json`, `impact-by-level.json`: métricas precomputadas con la forma que devuelven `getImpactStats()` / `getImpactByLevel()`.
+
+Los tipos (`Event`, `CalendarEvent`, `MarketSnapshot`, `ImpactByLevel`, `ImpactStat`) reflejan el esquema de Supabase, incluyendo nulabilidad de `move_1h_pct`, `move_24h_pct`, `funding_btc`, `oi_btc` y `hit_rate_24h`.
+
+### Supabase
+
+El modo `supabase` mantiene el contrato existente. Las vistas de impacto replican la semántica de `supabase_schema.sql`:
 
 - `impact_by_level.sample_size` cuenta eventos con `move_1h_pct` no nulo.
 - Los promedios usan valor absoluto del movimiento.

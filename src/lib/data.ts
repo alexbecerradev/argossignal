@@ -1,12 +1,30 @@
 /**
  * Única capa de acceso a datos de Argos Signal.
  *
- * Si Supabase está configurado consulta las tablas/vistas reales; si no, cae a
- * fixtures en memoria. Ambas ramas mantienen exactamente las mismas firmas.
+ * Fuentes soportadas (`VITE_DATA_SOURCE`):
+ * - `static` (default): lee JSON publicado bajo `VITE_DATA_BASE_URL` (default `/data`).
+ * - `mock`: fixtures en memoria, útiles para desarrollo offline.
+ * - `supabase`: consultas directas a Supabase (lecturas; auth se reserva para más adelante).
+ *
+ * Los modos `static` y `supabase` caen a mock con warning si la fuente no está disponible.
  * Ningún componente debe conocer ni importar los datos de ejemplo.
  */
 import type { Locale } from "@/i18n/locale";
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+
+export type DataSource = "mock" | "static" | "supabase";
+
+function resolveDataSource(raw: string | undefined): DataSource {
+  if (raw === "mock" || raw === "static" || raw === "supabase") return raw;
+  return "static";
+}
+
+export const DATA_SOURCE: DataSource = resolveDataSource(
+  import.meta.env.VITE_DATA_SOURCE?.trim().toLowerCase(),
+);
+
+export const DATA_BASE_URL: string =
+  import.meta.env.VITE_DATA_BASE_URL?.trim().replace(/\/+$/, "") || "/data";
 
 export const EVENT_TYPES = [
   "regulation",
@@ -1489,6 +1507,168 @@ const IMPACT_BY_LEVEL = buildImpactByLevel(EVENTS);
 const IMPACT_STATS = buildImpactStats(EVENTS);
 
 /* -------------------------------------------------------------------------- */
+/*                          Fuente estática (JSON público)                    */
+/* -------------------------------------------------------------------------- */
+
+const staticJsonCache = new Map<string, Promise<unknown>>();
+
+async function fetchStaticJson<T>(fileName: string): Promise<T> {
+  const key = `${DATA_BASE_URL}/${fileName}`;
+  const cached = staticJsonCache.get(key);
+  if (cached) return cached as Promise<T>;
+
+  const request = (async () => {
+    const response = await fetch(key, { headers: { Accept: "application/json" } });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} al cargar ${key}`);
+    }
+    return (await response.json()) as T;
+  })().catch((error) => {
+    staticJsonCache.delete(key);
+    throw error;
+  });
+
+  staticJsonCache.set(key, request);
+  return request;
+}
+
+function warnFallback(source: DataSource, reason: unknown): void {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  console.warn(`[Argos Signal] Fuente "${source}" no disponible (${message}). Usando mock.`);
+}
+
+function staticEvents(filters: EventFilters): Promise<Event[]> {
+  return fetchStaticJson<EventRow[]>("events.json").then((rows) => {
+    const {
+      asset,
+      event_type,
+      sentiment,
+      min_impact,
+      search,
+      limit = 20,
+      offset = 0,
+      locale = "es",
+    } = filters;
+
+    const needle = search?.trim() ? normalized(search.trim()) : "";
+
+    return rows
+      .map((row) => mapEvent(row, locale))
+      .filter((event) => {
+        if (asset && !event.assets.includes(asset)) return false;
+        if (event_type && event.event_type !== event_type) return false;
+        if (sentiment && event.sentiment !== sentiment) return false;
+        if (min_impact && event.impact_predicted < min_impact) return false;
+        if (needle) {
+          const row = rows.find((candidate) => asNumber(candidate.id, -1) === event.id);
+          const haystack = normalized(
+            [
+              event.title,
+              asText(row?.title_en, ""),
+              event.summary,
+              asText(row?.summary_en, ""),
+              event.source,
+              ...event.assets,
+            ].join(" "),
+          );
+          if (!haystack.includes(needle)) return false;
+        }
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
+      )
+      .slice(offset, offset + limit)
+      .map((event) => ({ ...event, assets: [...event.assets] }));
+  });
+}
+
+function staticCalendarEvents(filters: CalendarFilters): Promise<CalendarEvent[]> {
+  return fetchStaticJson<CalendarEventRow[]>("calendar-events.json").then((rows) => {
+    const { range = "7d", asset, category, min_impact, locale = "es" } = filters;
+    const now = Date.now();
+    const endOfToday = new Date(now);
+    endOfToday.setHours(23, 59, 59, 999);
+    const upperBound =
+      range === "today" ? endOfToday.getTime() : now + (range === "7d" ? 7 : 30) * DAY;
+
+    return rows
+      .map((row) => mapCalendarEvent(row, locale))
+      .filter((event) => {
+        const time = new Date(event.scheduled_at).getTime();
+        if (time < now || time > upperBound) return false;
+        if (asset && event.asset !== asset) return false;
+        if (category && event.category !== category) return false;
+        if (min_impact && event.impact < min_impact) return false;
+        return true;
+      })
+      .sort(
+        (a, b) =>
+          new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime(),
+      );
+  });
+}
+
+function staticLatestSnapshot(): Promise<MarketSnapshot | null> {
+  return fetchStaticJson<MarketSnapshotRow[]>("market-snapshots.json").then((rows) => {
+    if (rows.length === 0) return null;
+    const sorted = [...rows].sort(
+      (a, b) => new Date(asText(b.ts, "")).getTime() - new Date(asText(a.ts, "")).getTime(),
+    );
+    return mapSnapshot(sorted[0]);
+  });
+}
+
+function staticSnapshots(range: SnapshotRange): Promise<MarketSnapshot[]> {
+  return fetchStaticJson<MarketSnapshotRow[]>("market-snapshots.json").then((rows) => {
+    const now = Date.now();
+    const span = range === "24h" ? DAY : 7 * DAY;
+    return rows
+      .map(mapSnapshot)
+      .filter((snapshot) => new Date(snapshot.ts).getTime() >= now - span)
+      .sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
+  });
+}
+
+function staticImpactByLevel(): Promise<ImpactByLevel[]> {
+  return fetchStaticJson<ImpactByLevelRow[]>("impact-by-level.json").then((rows) => {
+    const byLevel = new Map<ImpactLevel, ImpactByLevel>();
+    for (const row of rows) {
+      const level = asImpactLevel(row.impact_predicted);
+      if (level === null) continue;
+      byLevel.set(level, {
+        impact_predicted: level,
+        sample_size: asNumber(row.sample_size, 0),
+        avg_abs_move_1h: nullableMetric(row.avg_abs_move_1h),
+        avg_abs_move_24h: nullableMetric(row.avg_abs_move_24h),
+      });
+    }
+    return IMPACT_LEVELS.map((level) => byLevel.get(level) ?? emptyImpactLevel(level));
+  });
+}
+
+function staticImpactStats(): Promise<ImpactStat[]> {
+  return fetchStaticJson<ImpactStatRow[]>("impact-stats.json").then((rows) => {
+    const known = new Set<string>(EVENT_TYPES);
+    const byType = new Map<EventType, ImpactStat>();
+    for (const row of rows) {
+      const type = typeof row.event_type === "string" ? row.event_type : "";
+      if (!known.has(type)) continue;
+      const eventType = type as EventType;
+      byType.set(eventType, {
+        event_type: eventType,
+        sample_size: asNumber(row.sample_size, 0),
+        avg_abs_move_1h: nullableMetric(row.avg_abs_move_1h),
+        avg_abs_move_24h: nullableMetric(row.avg_abs_move_24h),
+        hit_rate_24h: asNullableNumber(row.hit_rate_24h),
+      });
+    }
+    return EVENT_TYPES.map((type) => byType.get(type) ?? emptyImpactStat(type));
+  });
+}
+
+/* -------------------------------------------------------------------------- */
 /*                         Simulación de red (solo mock)                      */
 /* -------------------------------------------------------------------------- */
 
@@ -1911,8 +2091,22 @@ async function withEnglishColumns<T>(
 /* -------------------------------------------------------------------------- */
 
 export async function getEvents(filters: EventFilters = {}): Promise<Event[]> {
+  if (DATA_SOURCE === "mock") return mockEvents(filters);
+
+  if (DATA_SOURCE === "static") {
+    try {
+      return await staticEvents(filters);
+    } catch (error) {
+      warnFallback("static", error);
+      return mockEvents(filters);
+    }
+  }
+
   const client = supabase;
-  if (!client) return mockEvents(filters);
+  if (!isSupabaseConfigured || !client) {
+    warnFallback("supabase", "VITE_SUPABASE_URL/ANON_KEY no configuradas");
+    return mockEvents(filters);
+  }
 
   const {
     asset,
@@ -1952,8 +2146,22 @@ export async function getEvents(filters: EventFilters = {}): Promise<Event[]> {
 }
 
 export async function getCalendarEvents(filters: CalendarFilters = {}): Promise<CalendarEvent[]> {
+  if (DATA_SOURCE === "mock") return mockCalendarEvents(filters);
+
+  if (DATA_SOURCE === "static") {
+    try {
+      return await staticCalendarEvents(filters);
+    } catch (error) {
+      warnFallback("static", error);
+      return mockCalendarEvents(filters);
+    }
+  }
+
   const client = supabase;
-  if (!client) return mockCalendarEvents(filters);
+  if (!isSupabaseConfigured || !client) {
+    warnFallback("supabase", "VITE_SUPABASE_URL/ANON_KEY no configuradas");
+    return mockCalendarEvents(filters);
+  }
 
   const { range = "7d", asset, category, min_impact, locale = "es" } = filters;
   const now = new Date();
@@ -1990,7 +2198,21 @@ export async function getCalendarEvents(filters: CalendarFilters = {}): Promise<
 }
 
 export async function getLatestSnapshot(): Promise<MarketSnapshot | null> {
-  if (!supabase) return mockLatestSnapshot();
+  if (DATA_SOURCE === "mock") return mockLatestSnapshot();
+
+  if (DATA_SOURCE === "static") {
+    try {
+      return await staticLatestSnapshot();
+    } catch (error) {
+      warnFallback("static", error);
+      return mockLatestSnapshot();
+    }
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    warnFallback("supabase", "VITE_SUPABASE_URL/ANON_KEY no configuradas");
+    return mockLatestSnapshot();
+  }
 
   const { data, error } = await supabase
     .from("market_snapshots")
@@ -2007,7 +2229,21 @@ export async function getLatestSnapshot(): Promise<MarketSnapshot | null> {
 }
 
 export async function getSnapshots(range: SnapshotRange = "24h"): Promise<MarketSnapshot[]> {
-  if (!supabase) return mockSnapshots(range);
+  if (DATA_SOURCE === "mock") return mockSnapshots(range);
+
+  if (DATA_SOURCE === "static") {
+    try {
+      return await staticSnapshots(range);
+    } catch (error) {
+      warnFallback("static", error);
+      return mockSnapshots(range);
+    }
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    warnFallback("supabase", "VITE_SUPABASE_URL/ANON_KEY no configuradas");
+    return mockSnapshots(range);
+  }
 
   const span = range === "24h" ? DAY : 7 * DAY;
   const since = new Date(Date.now() - span).toISOString();
@@ -2026,7 +2262,21 @@ export async function getSnapshots(range: SnapshotRange = "24h"): Promise<Market
 }
 
 export async function getImpactByLevel(): Promise<ImpactByLevel[]> {
-  if (!supabase) return mockImpactByLevel();
+  if (DATA_SOURCE === "mock") return mockImpactByLevel();
+
+  if (DATA_SOURCE === "static") {
+    try {
+      return await staticImpactByLevel();
+    } catch (error) {
+      warnFallback("static", error);
+      return mockImpactByLevel();
+    }
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    warnFallback("supabase", "VITE_SUPABASE_URL/ANON_KEY no configuradas");
+    return mockImpactByLevel();
+  }
 
   const { data, error } = await supabase.from("impact_by_level").select("*");
 
@@ -2052,7 +2302,21 @@ export async function getImpactByLevel(): Promise<ImpactByLevel[]> {
 }
 
 export async function getImpactStats(): Promise<ImpactStat[]> {
-  if (!supabase) return mockImpactStats();
+  if (DATA_SOURCE === "mock") return mockImpactStats();
+
+  if (DATA_SOURCE === "static") {
+    try {
+      return await staticImpactStats();
+    } catch (error) {
+      warnFallback("static", error);
+      return mockImpactStats();
+    }
+  }
+
+  if (!isSupabaseConfigured || !supabase) {
+    warnFallback("supabase", "VITE_SUPABASE_URL/ANON_KEY no configuradas");
+    return mockImpactStats();
+  }
 
   const { data, error } = await supabase.from("impact_stats").select("*");
 

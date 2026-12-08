@@ -3,17 +3,17 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## B3 - Market Snapshots (Argos Signal)\n**Env vars:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.\n**Flow:** Every 15 min -> fetch Fear&Greed, CoinGecko global, Binance premiumIndex, Binance openInterest -> build snapshot -> insert into `market_snapshots`.\n**Units (critical):**\n- `funding_btc`: PERCENTAGE = Binance `lastFundingRate` * 100. Example 0.0001 -> 0.01%.\n- `oi_btc`: USD notional = `openInterest` * `markPrice`. If `markPrice` missing, store NULL (never 0).\n- `btc_dominance`: percentage 0-100 from CoinGecko.\nAll sources are free/public.",
-        "height": 320,
-        "width": 560
+        "content": "## B3 - Market Snapshots (Argos Signal)\n**Env vars:** `GITHUB_TOKEN`, `GITHUB_OWNER` (default `alexbecerradev`), `GITHUB_REPO` (default `argossignal`), `GITHUB_BRANCH` (default `master`), `GITHUB_DATA_PATH` (default `public/data`).\n**Flow:** Every 15 min -> fetch Fear&Greed, CoinGecko global, Binance premiumIndex, Binance openInterest -> build snapshot -> GET `market-snapshots.json` -> append, keep last 500 by ts -> PUT.\n**Units (critical):** `funding_btc` = Binance `lastFundingRate` * 100 (PERCENTAGE). `oi_btc` = `openInterest` * `markPrice` (USD notional, NULL if markPrice missing). `btc_dominance` = 0-100 from CoinGecko.",
+        "height": 260,
+        "width": 600
       },
-      "id": "7d33e950-d559-4cd7-b8fc-ea929f9cd6dc",
+      "id": "b3s",
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -320,
-        -200
+        -360,
+        -220
       ]
     },
     {
@@ -27,12 +27,12 @@
           ]
         }
       },
-      "id": "ca0b4808-4298-4984-876b-c4e06e9454e2",
+      "id": "b3t",
       "name": "Every 15 min",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -240,
+        -280,
         180
       ]
     },
@@ -40,15 +40,14 @@
       "parameters": {
         "method": "GET",
         "url": "https://api.alternative.me/fng/?limit=1",
-        "options": {},
-        "sendHeaders": false
+        "options": {}
       },
-      "id": "0e30c5c2-6d49-49f8-8325-f4e310c78b23",
+      "id": "b3fg",
       "name": "Fear & Greed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        20,
+        -20,
         40
       ],
       "onError": "continueRegularOutput"
@@ -57,7 +56,6 @@
       "parameters": {
         "method": "GET",
         "url": "https://api.coingecko.com/api/v3/global",
-        "options": {},
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -66,14 +64,15 @@
               "value": "application/json"
             }
           ]
-        }
+        },
+        "options": {}
       },
-      "id": "a65cbb6c-4cfa-459b-9018-de26808bfc96",
+      "id": "b3cg",
       "name": "CoinGecko Global",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        20,
+        -20,
         180
       ],
       "onError": "continueRegularOutput"
@@ -82,15 +81,14 @@
       "parameters": {
         "method": "GET",
         "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT",
-        "options": {},
-        "sendHeaders": false
+        "options": {}
       },
-      "id": "c608e045-cdc0-4be2-ad64-a4d88e42cf01",
+      "id": "b3bp",
       "name": "Binance Premium Index BTCUSDT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        20,
+        -20,
         320
       ],
       "onError": "continueRegularOutput"
@@ -99,15 +97,14 @@
       "parameters": {
         "method": "GET",
         "url": "https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT",
-        "options": {},
-        "sendHeaders": false
+        "options": {}
       },
-      "id": "85a53319-21c1-44e5-a6fd-a2043c302359",
+      "id": "b3bo",
       "name": "Binance Open Interest BTCUSDT",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        20,
+        -20,
         460
       ],
       "onError": "continueRegularOutput"
@@ -115,55 +112,102 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// Build market_snapshots row. Units follow supabase_schema.sql contract.\nconst num = v => { if (v===undefined||v===null||v==='') return null; const n=Number(v); return Number.isFinite(n)?n:null; };\nconst round = (v,d) => v===null?null:Number(v.toFixed(d));\nconst fg = $('Fear & Greed').first().json || {};\nconst gl = $('CoinGecko Global').first().json || {};\nconst prem = $('Binance Premium Index BTCUSDT').first().json || {};\nconst oi = $('Binance Open Interest BTCUSDT').first().json || {};\n\nconst fear_greed = num(fg?.data?.[0]?.value);\nconst btc_dominance = num(gl?.data?.market_cap_percentage?.btc);\n\n// funding_btc: Binance lastFundingRate is a FRACTION (e.g. 0.0001 = 0.01%).\n// Store as PERCENTAGE by multiplying by 100.\nconst fundingFraction = num(prem.lastFundingRate);\nconst funding_btc = fundingFraction === null ? null : round(fundingFraction * 100, 6);\n\n// oi_btc: USD notional = openInterest (BTC contracts) * markPrice.\n// If markPrice missing, store NULL, never 0.\nconst openInterestBtc = num(oi.openInterest);\nconst markPrice = num(prem.markPrice);\nconst oi_btc = (openInterestBtc === null || markPrice === null) ? null : Math.round(openInterestBtc * markPrice);\n\nreturn [{ json: { ts: new Date().toISOString(), fear_greed, btc_dominance, funding_btc, oi_btc } }];\n"
+        "jsCode": "// Build market_snapshots row. Units follow data contract (funding_btc pct, oi_btc USD notional, btc_dominance 0-100).\nconst num = v => { if (v===undefined||v===null||v==='') return null; const n=Number(v); return Number.isFinite(n)?n:null; };\nconst round = (v,d) => v===null?null:Number(v.toFixed(d));\nconst fg = $('Fear & Greed').first().json || {};\nconst gl = $('CoinGecko Global').first().json || {};\nconst prem = $('Binance Premium Index BTCUSDT').first().json || {};\nconst oi = $('Binance Open Interest BTCUSDT').first().json || {};\n\nconst fear_greed = num(fg?.data?.[0]?.value);\nconst btc_dominance = num(gl?.data?.market_cap_percentage?.btc);\n// funding_btc: Binance lastFundingRate is a FRACTION (e.g. 0.0001 = 0.01%). Store as PERCENTAGE by *100.\nconst fundingFraction = num(prem.lastFundingRate);\nconst funding_btc = fundingFraction === null ? null : round(fundingFraction * 100, 6);\n// oi_btc: USD notional = openInterest (BTC contracts) * markPrice. If markPrice missing, store NULL, never 0.\nconst openInterestBtc = num(oi.openInterest);\nconst markPrice = num(prem.markPrice);\nconst oi_btc = (openInterestBtc === null || markPrice === null) ? null : Math.round(openInterestBtc * markPrice);\n\nreturn [{ json: { ts: new Date().toISOString(), fear_greed, btc_dominance, funding_btc, oi_btc } }];\n"
       },
-      "id": "0ea8cd79-e4a3-4a38-bbd5-68732b52a6f2",
+      "id": "b3build",
       "name": "Build Market Snapshot",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        320,
+        260,
         250
       ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/market_snapshots",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "return=minimal"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json) }}"
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/market-snapshots.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
       },
-      "id": "a68932d0-8b1b-420c-8d02-fddeab7d2ad3",
-      "name": "Insert Market Snapshot",
+      "id": "b3g",
+      "name": "GET market-snapshots.json from GitHub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        580,
+        500,
         250
       ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst resp = $('GET market-snapshots.json from GitHub').first().json;\nconst {sha,data} = decodeContent(resp);\nconst existing = Array.isArray(data)?data:[];\nconst snap = $('Build Market Snapshot').first().json;\nlet nextId = existing.reduce((m,e)=>Math.max(m, Number(e&&e.id)||0),0) + 1;\nconst row = {id: nextId, ts: snap.ts, fear_greed: snap.fear_greed, btc_dominance: snap.btc_dominance, funding_btc: snap.funding_btc, oi_btc: snap.oi_btc};\nconst merged = [...existing, row].sort((a,b)=>new Date(a.ts).getTime()-new Date(b.ts).getTime());\nconst capped = merged.slice(-500); // keep last 500 by ts\nreturn [{json: makePut('market-snapshots.json', capped, sha, `chore(data): add market snapshot ${snap.ts}`)}];\n"
+      },
+      "id": "b3merge",
+      "name": "Append + Cap + Prepare PUT",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
+      },
+      "id": "b3put",
+      "name": "PUT market-snapshots.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        250
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
       "onError": "continueRegularOutput"
     }
   ],
@@ -242,7 +286,29 @@
       "main": [
         [
           {
-            "node": "Insert Market Snapshot",
+            "node": "GET market-snapshots.json from GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET market-snapshots.json from GitHub": {
+      "main": [
+        [
+          {
+            "node": "Append + Cap + Prepare PUT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append + Cap + Prepare PUT": {
+      "main": [
+        [
+          {
+            "node": "PUT market-snapshots.json",
             "type": "main",
             "index": 0
           }

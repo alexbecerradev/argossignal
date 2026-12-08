@@ -19,3 +19,7 @@ criptoproject.zip
 n8n_01_ingesta_clasificacion.json
 n8n_02_medicion_impacto.json
 *.tsbuildinfo
+
+# Local secrets / scratch
+GITHUB.env
+n8ncorrect/

@@ -3,17 +3,17 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## B1 - News Ingestion + Classification (Argos Signal)\n**Env vars required in n8n:**\n- `SUPABASE_URL` (e.g. https://xxxx.supabase.co)\n- `SUPABASE_SERVICE_ROLE_KEY` (secret, never hardcode)\n- `OLLAMA_URL` (default http://ollama:11434)\n- `OLLAMA_MODEL` (default llama3.1)\n\n**Editable:** RSS source URLs, CoinGecko asset map in code nodes, Ollama model/prompt.\n**Flow:** Schedule 10m -> RSS -> normalize/dedupe in-run -> check Supabase by URL -> Ollama classify strict JSON -> fetch price_t0 (CoinGecko) -> upsert into `events` on conflict `url`.\n**Notes:** Uses Supabase REST. Dedup also enforced by DB unique(url) + merge-duplicates.",
-        "height": 340,
-        "width": 560
+        "content": "## B1 - News Ingestion + Classification (Argos Signal)\n**Env vars required in n8n:**\n- `GITHUB_TOKEN` (secret, required)\n- `GITHUB_OWNER` (default `alexbecerradev`)\n- `GITHUB_REPO` (default `argossignal`)\n- `GITHUB_BRANCH` (default `master`)\n- `GITHUB_DATA_PATH` (default `public/data`)\n- `OLLAMA_URL` (default http://ollama:11434)\n- `OLLAMA_MODEL` (default llama3.1)\n\n**Flow:** Schedule 10m -> RSS -> normalize/dedupe in-run -> GET `events.json` from GitHub -> filter new URLs -> Ollama classify (strict JSON) -> fetch price_t0 (CoinGecko) -> merge into events (newest-first, cap 200) -> recompute `impact-stats.json` + `impact-by-level.json` (same logic as `src/lib/data.ts`) -> PUT updated files via GitHub Contents API.\n**Notes:** Dedup by URL against existing `events.json`. Avoids empty commits when there are no new items. Impact stats include all event types / levels 1-3.",
+        "height": 360,
+        "width": 600
       },
-      "id": "451f0155-ff48-4355-bb55-691043a82a40",
+      "id": "b1s",
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -360,
-        -220
+        -420,
+        -260
       ]
     },
     {
@@ -27,12 +27,12 @@
           ]
         }
       },
-      "id": "f1bec0e6-e534-448d-b9cc-a4e27cf425ca",
+      "id": "b1t",
       "name": "Every 10 min",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -280,
+        -340,
         220
       ]
     },
@@ -41,12 +41,12 @@
         "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
         "options": {}
       },
-      "id": "4099dfb7-e374-47d6-8f03-c7e1f2d64eaf",
+      "id": "b1r1",
       "name": "RSS CoinDesk",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.1,
       "position": [
-        -40,
+        -100,
         60
       ],
       "onError": "continueRegularOutput"
@@ -56,12 +56,12 @@
         "url": "https://cointelegraph.com/rss",
         "options": {}
       },
-      "id": "bb1dc0b5-7fd4-4fa9-8b3b-1a7924d36438",
+      "id": "b1r2",
       "name": "RSS CoinTelegraph",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.1,
       "position": [
-        -40,
+        -100,
         200
       ],
       "onError": "continueRegularOutput"
@@ -71,107 +71,97 @@
         "url": "https://bitcoinmagazine.com/feed",
         "options": {}
       },
-      "id": "a29922b1-dd84-4273-a88c-00eed803c1db",
+      "id": "b1r3",
       "name": "RSS Bitcoin Magazine",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.1,
       "position": [
-        -40,
+        -100,
         340
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {},
-      "id": "60ea3c2d-d335-4571-854d-4ad952d73e55",
+      "id": "b1m1",
       "name": "Merge RSS 1",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        180,
+        120,
         120
       ]
     },
     {
       "parameters": {},
-      "id": "b0a21d54-42f4-4525-99c8-1ff0d4262a05",
+      "id": "b1m2",
       "name": "Merge RSS 2",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        360,
+        300,
         200
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// Normalize RSS items and dedupe within this execution. Edit filters/sources as needed.\nconst seen = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  const url = String(j.link || j.url || j.guid || '').trim();\n  const title = String(j.title || '').trim();\n  if (!url || !title) continue;\n  if (seen.has(url)) continue;\n  seen.add(url);\n  let published_at = null;\n  try { const d = new Date(j.isoDate || j.pubDate || j.published || j.date || Date.now()); if (!isNaN(d.getTime())) published_at = d.toISOString(); } catch (e) { published_at = new Date().toISOString(); }\n  let source = j.creator || j.author || null;\n  try { source = source || (new URL(url)).hostname.replace(/^www\\./,''); } catch (e) {}\n  out.push({ json: { url, title, source, published_at, snippet: String(j.contentSnippet || j.content || j.summary || '').slice(0, 600) } });\n}\nreturn out;\n"
+        "jsCode": "// Normalize RSS items and dedupe within this execution. Edit filters/sources as needed.\nconst seen = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  const url = String(j.link || j.url || j.guid || '').trim();\n  const title = String(j.title || '').trim();\n  if (!url || !title) continue;\n  if (seen.has(url)) continue;\n  seen.add(url);\n  let published_at = null;\n  try { const d = new Date(j.isoDate || j.pubDate || j.published || j.date || Date.now()); if (!isNaN(d.getTime())) published_at = d.toISOString(); } catch (e) { published_at = new Date().toISOString(); }\n  let source = j.creator || j.author || null;\n  try { source = source || (new URL(url)).hostname.replace(/^www\\./,''); } catch (e) {}\n  out.push({ json: { url, title, source, published_at, snippet: String(j.contentSnippet || j.content || j.summary || '').slice(0, 600) } });\n}\nreturn out.length ? out : [{json:{__no_items:true}}];\n"
       },
-      "id": "c0b0dee0-b0b5-4c0f-84e0-53f135dd9d46",
+      "id": "b1n",
       "name": "Normalize + In-Run Dedupe",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        560,
-        200
-      ]
-    },
-    {
-      "parameters": {
-        "batchSize": 1,
-        "options": {}
-      },
-      "id": "4d777df0-4060-4495-b22d-db61765ef2ab",
-      "name": "Each Item",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        760,
+        500,
         200
       ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?select=id&url=eq.{{encodeURIComponent($json.url)}}&limit=1",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            }
-          ]
-        }
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/events.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
       },
-      "id": "8b34e644-1bc5-4be9-b8a1-4761931a2492",
-      "name": "Check Exists in Supabase",
+      "id": "b1ge",
+      "name": "GET events.json from GitHub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        980,
-        120
+        720,
+        200
       ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const orig = $('Each Item').first().json;\nconst rows = Array.isArray($json) ? $json : [];\nreturn [{ json: { ...orig, __exists: rows.length > 0 } }];\n"
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst resp = $('GET events.json from GitHub').first().json;\nconst {sha, data, notFound} = decodeContent(resp);\nconst existing = Array.isArray(data) ? data : [];\nconst existingUrls = new Set(existing.map(e=>String(e && e.url || '').trim()).filter(Boolean));\nconst normalized = $('Normalize + In-Run Dedupe').all().map(i=>i.json).filter(j=>j && !j.__no_items);\nconst newItems = normalized.filter(j=>!existingUrls.has(String(j.url||'').trim()));\nreturn [{json:{existingEvents: existing, eventsSha: sha, existingNotFound: notFound, newItems, newCount: newItems.length}}];\n"
       },
-      "id": "050a0358-e8b6-4ff5-9f40-acba1fa137f5",
-      "name": "Mark New/Existing",
+      "id": "b1flt",
+      "name": "Filter New Items vs GitHub",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1180,
-        120
+        940,
+        200
       ]
     },
     {
@@ -184,13 +174,12 @@
           },
           "conditions": [
             {
-              "id": "exists-false",
-              "leftValue": "={{ $json.__exists }}",
-              "rightValue": false,
+              "id": "has-new",
+              "leftValue": "={{ $json.newCount }}",
+              "rightValue": 0,
               "operator": {
-                "type": "boolean",
-                "operation": "false",
-                "singleValue": true
+                "type": "number",
+                "operation": "gt"
               }
             }
           ],
@@ -198,9 +187,23 @@
         },
         "options": {}
       },
-      "id": "0b94cfbe-7f4a-4e25-a7d0-d5c6ad87947d",
-      "name": "New Item?",
+      "id": "b1if",
+      "name": "Has New Items?",
       "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1160,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst ctx = $json;\nreturn (ctx.newItems || []).map(item => ({json:{...item, __ctx:{existingEvents:ctx.existingEvents, eventsSha:ctx.eventsSha, existingNotFound:ctx.existingNotFound}}}));\n"
+      },
+      "id": "b1prep",
+      "name": "Expand New Items",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1380,
@@ -209,15 +212,29 @@
     },
     {
       "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "b1batch",
+      "name": "Each New Item",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1600,
+        120
+      ]
+    },
+    {
+      "parameters": {
         "mode": "runOnceForEachItem",
         "jsCode": "const item = $json;\nconst prompt = `You are a crypto market analyst. Classify the news item and return ONLY valid JSON, no markdown, no explanation.\nKeys required:\n- assets: string[] of uppercase tickers, e.g. [\"BTC\",\"ETH\"]; empty if market-wide\n- event_type: one of regulation,etf,hack,listing,macro,upgrade,other\n- sentiment: one of bullish,bearish,neutral\n- impact_predicted: integer 1,2,or 3\n- confidence: number from 0 to 1\n- summary_es: short Spanish sentence, max 220 chars\n- summary_en: short English sentence, max 220 chars\n- primary_asset: main ticker like BTC, or empty string\n\nTitle: ${item.title}\nSource: ${item.source || ''}\nPublished: ${item.published_at || ''}\nSnippet: ${item.snippet || ''}\nReturn JSON only.`;\nreturn [{ json: { ...item, ollama_prompt: prompt } }];\n"
       },
-      "id": "cc99fba1-2905-49f5-b7eb-55273e64f6b1",
+      "id": "b1prompt",
       "name": "Prepare Ollama Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1600,
+        1820,
         40
       ]
     },
@@ -225,7 +242,6 @@
       "parameters": {
         "method": "POST",
         "url": "={{ ($env.OLLAMA_URL || 'http://ollama:11434').replace(/\\/$/, '') + '/api/generate' }}",
-        "options": {},
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -237,14 +253,15 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: ($env.OLLAMA_MODEL || 'llama3.1'), prompt: $json.ollama_prompt, stream: false, format: 'json', options: { temperature: 0.1 } }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: ($env.OLLAMA_MODEL || 'llama3.1'), prompt: $json.ollama_prompt, stream: false, format: 'json', options: { temperature: 0.1 } }) }}",
+        "options": {}
       },
-      "id": "d5d1a7db-3857-4d81-860d-bccdd5772250",
+      "id": "b1oll",
       "name": "Ollama Classify",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1820,
+        2040,
         40
       ],
       "onError": "continueRegularOutput",
@@ -255,14 +272,14 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const orig = $('Prepare Ollama Prompt').first().json;\nconst EVENT_TYPES = ['regulation','etf','hack','listing','macro','upgrade','other'];\nconst SENTIMENTS = ['bullish','bearish','neutral'];\nconst fallback = { assets: [], event_type: 'other', sentiment: 'neutral', impact_predicted: 1, confidence: 0, summary_es: String(orig.title||'').slice(0,220), summary_en: String(orig.title||'').slice(0,220), primary_asset: '' };\nfunction extractJson(text){ if(!text) return null; text=String(text).replace(/```json/gi,'```').replace(/```/g,'').trim(); try{return JSON.parse(text);}catch(e){} const m=text.match(/\\{[\\s\\S]*\\}/); if(m){try{return JSON.parse(m[0]);}catch(e){}} return null; }\nlet parsed=null;\ntry { const resp=$json; const text = resp.response || resp.message?.content || resp.output || (typeof resp==='string'?resp:''); parsed = extractJson(text); } catch(e) {}\nconst p = parsed || {};\nconst assets = Array.isArray(p.assets) ? [...new Set(p.assets.map(a=>String(a||'').toUpperCase().trim()).filter(a=>/^[A-Z0-9]{2,10}$/.test(a)))] : [];\nlet event_type = String(p.event_type||'').toLowerCase().trim(); if(!EVENT_TYPES.includes(event_type)) event_type='other';\nlet sentiment = String(p.sentiment||'').toLowerCase().trim(); if(!SENTIMENTS.includes(sentiment)) sentiment='neutral';\nlet impact = Number(p.impact_predicted ?? p.impact ?? 1); if(![1,2,3].includes(impact)) impact = impact>=3?3:impact<=1?1:2;\nlet confidence = Number(p.confidence); if(!isFinite(confidence)) confidence=0; confidence=Math.max(0,Math.min(1,confidence));\nconst summary_es = String(p.summary_es || fallback.summary_es).replace(/\\s+/g,' ').trim().slice(0,220);\nconst summary_en = String(p.summary_en || fallback.summary_en).replace(/\\s+/g,' ').trim().slice(0,220);\nlet primary_asset = String(p.primary_asset || assets[0] || '').toUpperCase().trim(); if(!/^[A-Z0-9]{2,10}$/.test(primary_asset)) primary_asset = assets[0] || '';\nreturn [{ json: { ...orig, assets, event_type, sentiment, impact_predicted: impact, confidence, summary_es, summary_en, primary_asset } }];\n"
+        "jsCode": "const orig = $('Prepare Ollama Prompt').first().json;\nconst EVENT_TYPES = ['regulation','etf','hack','listing','macro','upgrade','other'];\nconst SENTIMENTS = ['bullish','bearish','neutral'];\nfunction extractJson(text){ if(!text) return null; text=String(text).replace(/```json/gi,'```').replace(/```/g,'').trim(); try{return JSON.parse(text);}catch(e){} const m=text.match(/\\{[\\s\\S]*\\}/); if(m){try{return JSON.parse(m[0]);}catch(e){}} return null; }\nlet parsed=null;\ntry { const resp=$json; const text = resp.response || resp.message?.content || resp.output || (typeof resp==='string'?resp:''); parsed = extractJson(text); } catch(e) {}\nconst p = parsed || {};\nconst assets = Array.isArray(p.assets) ? [...new Set(p.assets.map(a=>String(a||'').toUpperCase().trim()).filter(a=>/^[A-Z0-9]{2,10}$/.test(a)))] : [];\nlet event_type = String(p.event_type||'').toLowerCase().trim(); if(!EVENT_TYPES.includes(event_type)) event_type='other';\nlet sentiment = String(p.sentiment||'').toLowerCase().trim(); if(!SENTIMENTS.includes(sentiment)) sentiment='neutral';\nlet impact = Number(p.impact_predicted ?? p.impact ?? 1); if(![1,2,3].includes(impact)) impact = impact>=3?3:impact<=1?1:2;\nlet confidence = Number(p.confidence); if(!isFinite(confidence)) confidence=0; confidence=Math.max(0,Math.min(1,confidence));\nconst summary_es = String(p.summary_es || orig.title || '').replace(/\\s+/g,' ').trim().slice(0,220);\nconst summary_en = String(p.summary_en || orig.title || '').replace(/\\s+/g,' ').trim().slice(0,220);\nlet primary_asset = String(p.primary_asset || assets[0] || '').toUpperCase().trim(); if(!/^[A-Z0-9]{2,10}$/.test(primary_asset)) primary_asset = assets[0] || '';\nreturn [{ json: { ...orig, assets, event_type, sentiment, impact_predicted: impact, confidence, summary_es, summary_en, primary_asset } }];\n"
       },
-      "id": "e1d39fba-86fd-4a7c-bae1-d8fa099fc202",
+      "id": "b1parse",
       "name": "Parse Classification",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2040,
+        2260,
         40
       ]
     },
@@ -271,12 +288,12 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const MAP = {BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LINK:'chainlink',AVAX:'avalanche-2',ARB:'arbitrum',OP:'optimism',SUI:'sui',TON:'the-open-network',BNB:'binancecoin',LTC:'litecoin',TRX:'tron',DOT:'polkadot',MATIC:'matic-network',POL:'matic-network'};\nconst a = String($json.primary_asset || ($json.assets||[])[0] || '').toUpperCase();\nreturn [{ json: { ...$json, coingecko_id: MAP[a] || null } }];\n"
       },
-      "id": "7b256a93-b6b5-407a-9e65-7d4b7e4fee8c",
+      "id": "b1map",
       "name": "Map Asset to CoinGecko",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2260,
+        2480,
         40
       ]
     },
@@ -304,12 +321,12 @@
         },
         "options": {}
       },
-      "id": "b57e2367-8c5c-458a-8ce1-ccb296de74cc",
+      "id": "b1cgif",
       "name": "Has CoinGecko ID?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        2460,
+        2700,
         40
       ]
     },
@@ -317,7 +334,6 @@
       "parameters": {
         "method": "GET",
         "url": "=https://api.coingecko.com/api/v3/simple/price?ids={{$json.coingecko_id}}&vs_currencies=usd",
-        "options": {},
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -326,14 +342,15 @@
               "value": "application/json"
             }
           ]
-        }
+        },
+        "options": {}
       },
-      "id": "6587da1f-6651-4f53-9303-1e6a625a3b79",
+      "id": "b1price",
       "name": "Fetch price_t0",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2680,
+        2920,
         -40
       ],
       "onError": "continueRegularOutput"
@@ -341,91 +358,307 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const orig = $('Map Asset to CoinGecko').first().json;\nconst cg = orig.coingecko_id; let price = null;\ntry { price = Number($json?.[cg]?.usd); if (!isFinite(price) || price <= 0) price = null; } catch(e) { price = null; }\nreturn [{ json: { url: orig.url, title: orig.title, title_en: orig.title, source: orig.source, published_at: orig.published_at, assets: orig.assets, event_type: orig.event_type, sentiment: orig.sentiment, impact_predicted: orig.impact_predicted, confidence: orig.confidence, summary_es: orig.summary_es, summary_en: orig.summary_en, price_t0: price } }];\n"
+        "jsCode": "const orig = $('Map Asset to CoinGecko').first().json;\nconst cg = orig.coingecko_id; let price = null;\ntry { price = Number($json?.[cg]?.usd); if (!isFinite(price) || price <= 0) price = null; } catch(e) { price = null; }\nreturn [{ json: { url: orig.url, title: orig.title, title_en: orig.title, source: orig.source, published_at: orig.published_at, assets: orig.assets, event_type: orig.event_type, sentiment: orig.sentiment, impact_predicted: orig.impact_predicted, confidence: orig.confidence, summary_es: orig.summary_es, summary_en: orig.summary_en, price_t0: price, price_1h:null, price_24h:null, move_1h_pct:null, move_24h_pct:null, __ctx: orig.__ctx } }];\n"
       },
-      "id": "0bd36292-7897-46af-a7c0-b4608e9b75f5",
+      "id": "b1rowp",
       "name": "Build Event Row (with price)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2900,
+        3140,
         -40
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const o=$json; return [{json:{url:o.url,title:o.title,title_en:o.title,source:o.source,published_at:o.published_at,assets:o.assets,event_type:o.event_type,sentiment:o.sentiment,impact_predicted:o.impact_predicted,confidence:o.confidence,summary_es:o.summary_es,summary_en:o.summary_en,price_t0:null}}];\n"
+        "jsCode": "const o=$json; return [{json:{url:o.url,title:o.title,title_en:o.title,source:o.source,published_at:o.published_at,assets:o.assets,event_type:o.event_type,sentiment:o.sentiment,impact_predicted:o.impact_predicted,confidence:o.confidence,summary_es:o.summary_es,summary_en:o.summary_en,price_t0:null,price_1h:null,price_24h:null,move_1h_pct:null,move_24h_pct:null,__ctx:o.__ctx}}];\n"
       },
-      "id": "eb9b880e-6f78-4d71-8f9e-e1d5efb81060",
+      "id": "b1rown",
       "name": "Build Event Row (no price)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2680,
+        2920,
         120
       ]
     },
     {
       "parameters": {},
-      "id": "701a2e8f-2bee-4e4b-b1cb-c0561a3cbe34",
+      "id": "b1mrow",
       "name": "Merge Row",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        3120,
+        3360,
         40
       ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?on_conflict=url",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=minimal"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json) }}"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nif(!Array.isArray(sd.newEvents)) sd.newEvents = [];\nconst row = { ...$json };\ndelete row.__ctx;\nsd.newEvents.push(row);\nreturn [{json:{ok:true}}];\n"
       },
-      "id": "6b78fcc4-3035-49a8-9cfa-d0b2a6dd62d7",
-      "name": "Upsert Event to Supabase",
+      "id": "b1acc",
+      "name": "Accumulate New Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3580,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst EVENT_TYPES = ['regulation','etf','hack','listing','macro','upgrade','other'];\nfunction avg(vals){ if(!vals.length) return 0; return Number((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(3)); }\nfunction buildImpactByLevel(events){\n  return [1,2,3].map(level=>{\n    const measured = events.filter(e=>Number(e.impact_predicted)===level && e.move_1h_pct!==null && e.move_1h_pct!==undefined);\n    const m1 = measured.map(e=>Math.abs(Number(e.move_1h_pct))).filter(Number.isFinite);\n    const m24 = measured.map(e=>e.move_24h_pct).filter(v=>v!==null&&v!==undefined).map(v=>Math.abs(Number(v))).filter(Number.isFinite);\n    return {impact_predicted:level,sample_size:measured.length,avg_abs_move_1h:avg(m1),avg_abs_move_24h:avg(m24)};\n  });\n}\nfunction buildImpactStats(events){\n  return EVENT_TYPES.map(type=>{\n    const measured = events.filter(e=>e.event_type===type && e.move_1h_pct!==null && e.move_1h_pct!==undefined);\n    const m1 = measured.map(e=>Math.abs(Number(e.move_1h_pct))).filter(Number.isFinite);\n    const m24 = measured.map(e=>e.move_24h_pct).filter(v=>v!==null&&v!==undefined).map(v=>Math.abs(Number(v))).filter(Number.isFinite);\n    const directional = measured.filter(e=>e.sentiment!=='neutral' && e.move_24h_pct!==null && e.move_24h_pct!==undefined);\n    const hits = directional.filter(e=>{ const m=Number(e.move_24h_pct); return (e.sentiment==='bullish'&&m>0)||(e.sentiment==='bearish'&&m<0); });\n    return {event_type:type,sample_size:measured.length,avg_abs_move_1h:avg(m1),avg_abs_move_24h:avg(m24),hit_rate_24h: directional.length>0?Number((hits.length/directional.length).toFixed(3)):null};\n  });\n}\n\nconst sd = $getWorkflowStaticData('global');\nconst firstCtx = $('Filter New Items vs GitHub').first().json;\nconst existing = Array.isArray(firstCtx.existingEvents) ? firstCtx.existingEvents : [];\nconst eventsSha = firstCtx.eventsSha || null;\nconst newRows = Array.isArray(sd.newEvents) ? sd.newEvents.filter(r=>r && r.url) : [];\nsd.newEvents = [];\nif (!newRows.length) return [];\n// merge by url, new rows override same url\nconst byUrl = new Map();\nfor (const e of existing) { const u=String(e&&e.url||'').trim(); if(u) byUrl.set(u, e); }\nlet nextId = existing.reduce((m,e)=>Math.max(m, Number(e&&e.id)||0), 0);\nfor (const r of newRows) {\n  const u=String(r.url||'').trim(); if(!u) continue;\n  const prev = byUrl.get(u) || {};\n  nextId += 1;\n  byUrl.set(u, {\n    id: prev.id || nextId,\n    created_at: prev.created_at || new Date().toISOString(),\n    url: u,\n    title: r.title || prev.title || '',\n    title_en: r.title_en || prev.title_en || r.title || prev.title || '',\n    source: r.source || prev.source || null,\n    published_at: r.published_at || prev.published_at || null,\n    assets: Array.isArray(r.assets)?r.assets:(prev.assets||[]),\n    event_type: r.event_type || prev.event_type || 'other',\n    sentiment: r.sentiment || prev.sentiment || 'neutral',\n    impact_predicted: r.impact_predicted ?? prev.impact_predicted ?? 1,\n    confidence: r.confidence ?? prev.confidence ?? 0,\n    summary_es: r.summary_es || prev.summary_es || '',\n    summary_en: r.summary_en || prev.summary_en || '',\n    price_t0: r.price_t0 ?? prev.price_t0 ?? null,\n    price_1h: prev.price_1h ?? null,\n    price_24h: prev.price_24h ?? null,\n    move_1h_pct: prev.move_1h_pct ?? null,\n    move_24h_pct: prev.move_24h_pct ?? null,\n  });\n}\nlet merged = Array.from(byUrl.values());\nmerged.sort((a,b)=> new Date(b.published_at||b.created_at||0).getTime() - new Date(a.published_at||a.created_at||0).getTime());\nmerged = merged.slice(0, 200); // cap to avoid repo bloat\nconst impactStats = buildImpactStats(merged);\nconst impactByLevel = buildImpactByLevel(merged);\nreturn [\n  {json:{...makePut('events.json', merged, eventsSha, `chore(data): update events + impact (${newRows.length} new)`), _order:1}},\n  {json:{_file:'impact-stats.json', _data:impactStats, _message:`chore(data): update events + impact (${newRows.length} new)`, _order:2}},\n  {json:{_file:'impact-by-level.json', _data:impactByLevel, _message:`chore(data): update events + impact (${newRows.length} new)`, _order:3}},\n];\n"
+      },
+      "id": "b1done",
+      "name": "Build Final Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/impact-stats.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
+      },
+      "id": "b1gstats",
+      "name": "GET impact-stats.json sha",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3340,
-        40
+        2040,
+        260
       ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst resp=$json; const {sha}=decodeContent(resp);\nconst src = $('Build Final Files').all().map(i=>i.json).find(j=>j._file==='impact-stats.json');\nreturn [{json: makePut('impact-stats.json', src._data, sha, src._message)}];\n"
+      },
+      "id": "b1pst",
+      "name": "Prepare PUT impact-stats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2260,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
+      },
+      "id": "b1ust",
+      "name": "PUT impact-stats.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        260
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/impact-by-level.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
+      },
+      "id": "b1glvl",
+      "name": "GET impact-by-level.json sha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2040,
+        380
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst resp=$json; const {sha}=decodeContent(resp);\nconst src = $('Build Final Files').all().map(i=>i.json).find(j=>j._file==='impact-by-level.json');\nreturn [{json: makePut('impact-by-level.json', src._data, sha, src._message)}];\n"
+      },
+      "id": "b1plvl",
+      "name": "Prepare PUT impact-by-level",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2260,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
+      },
+      "id": "b1ulvl",
+      "name": "PUT impact-by-level.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        380
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst src = $('Build Final Files').all().map(i=>i.json).find(j=>j._order===1);\nreturn src ? [{json:src}] : [];\n"
+      },
+      "id": "b1pev",
+      "name": "Prepare PUT events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
+      },
+      "id": "b1uev",
+      "name": "PUT events.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2260,
+        140
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {},
-      "id": "5c46aff9-8beb-4fc7-b641-07fab276f22f",
-      "name": "Skip Existing",
+      "id": "b1noop",
+      "name": "No New Items",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1600,
-        220
+        1380,
+        300
       ]
     }
   ],
@@ -510,59 +743,76 @@
       "main": [
         [
           {
-            "node": "Each Item",
+            "node": "GET events.json from GitHub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Each Item": {
+    "GET events.json from GitHub": {
       "main": [
-        [],
         [
           {
-            "node": "Check Exists in Supabase",
+            "node": "Filter New Items vs GitHub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Check Exists in Supabase": {
+    "Filter New Items vs GitHub": {
       "main": [
         [
           {
-            "node": "Mark New/Existing",
+            "node": "Has New Items?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Mark New/Existing": {
+    "Has New Items?": {
       "main": [
         [
           {
-            "node": "New Item?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "New Item?": {
-      "main": [
-        [
-          {
-            "node": "Prepare Ollama Prompt",
+            "node": "Expand New Items",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Skip Existing",
+            "node": "No New Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand New Items": {
+      "main": [
+        [
+          {
+            "node": "Each New Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each New Item": {
+      "main": [
+        [
+          {
+            "node": "Build Final Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Ollama Prompt",
             "type": "main",
             "index": 0
           }
@@ -668,29 +918,94 @@
       "main": [
         [
           {
-            "node": "Upsert Event to Supabase",
+            "node": "Accumulate New Events",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Upsert Event to Supabase": {
+    "Accumulate New Events": {
       "main": [
         [
           {
-            "node": "Each Item",
+            "node": "Each New Item",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Skip Existing": {
+    "Build Final Files": {
       "main": [
         [
           {
-            "node": "Each Item",
+            "node": "Prepare PUT events",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GET impact-stats.json sha",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GET impact-by-level.json sha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PUT events": {
+      "main": [
+        [
+          {
+            "node": "PUT events.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET impact-stats.json sha": {
+      "main": [
+        [
+          {
+            "node": "Prepare PUT impact-stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PUT impact-stats": {
+      "main": [
+        [
+          {
+            "node": "PUT impact-stats.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET impact-by-level.json sha": {
+      "main": [
+        [
+          {
+            "node": "Prepare PUT impact-by-level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare PUT impact-by-level": {
+      "main": [
+        [
+          {
+            "node": "PUT impact-by-level.json",
             "type": "main",
             "index": 0
           }

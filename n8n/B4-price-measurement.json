@@ -3,17 +3,17 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## B4 - Price Measurement (Argos Signal)\n**Env vars:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.\n**Flow:** Every 15 min -> query events needing +1h and +24h measurement -> fetch current price from CoinGecko -> compute pct move -> PATCH event.\n**Selection:** 1h where `move_1h_pct is null`, `published_at < now-1h`, `price_t0 not null`. 24h similar. Uses `published_at` as requested.\n**Price source:** CoinGecko simple price (free). Asset->CoinGecko id map is editable in code node.",
-        "height": 300,
-        "width": 560
+        "content": "## B4 - Price Measurement (Argos Signal)\n**Env vars:** `GITHUB_TOKEN`, `GITHUB_OWNER` (default `alexbecerradev`), `GITHUB_REPO` (default `argossignal`), `GITHUB_BRANCH` (default `master`), `GITHUB_DATA_PATH` (default `public/data`).\n**Flow:** Every 15 min -> GET `events.json` from GitHub -> find events needing +1h/+24h measurement (`published_at` elapsed, `price_t0` present, move null) -> fetch current prices from CoinGecko -> compute pct moves -> update events -> recompute `impact-stats.json` + `impact-by-level.json` (same logic as `src/lib/data.ts`) -> PUT events + impact files.\n**Notes:** Avoids empty commits if nothing changed.",
+        "height": 280,
+        "width": 620
       },
-      "id": "d48dad8e-0da7-4973-a2ec-3bdaac8321e0",
+      "id": "b4s",
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -320,
-        -180
+        -380,
+        -220
       ]
     },
     {
@@ -27,77 +27,173 @@
           ]
         }
       },
-      "id": "1365985d-0866-43a2-add6-61e4e9a74282",
+      "id": "b4t",
       "name": "Every 15 min",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -240,
+        -300,
         220
       ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?select=id,assets,price_t0,published_at&move_1h_pct=is.null&price_t0=not.is.null&published_at=not.is.null&published_at=lt.{{new Date(Date.now()-3600000).toISOString()}}&order=published_at.asc&limit=50",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            }
-          ]
-        }
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/events.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
       },
-      "id": "9c7c172e-a7ac-413a-ac27-03bf046bc059",
-      "name": "Get Pending 1h",
+      "id": "b4ge",
+      "name": "GET events.json from GitHub",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -20,
-        100
+        -60,
+        220
       ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const rows = Array.isArray($json) ? $json : [];\nreturn rows.map(r => ({json:{...r, _window:'1h'}}));\n"
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst resp = $('GET events.json from GitHub').first().json;\nconst {sha,data} = decodeContent(resp);\nconst events = Array.isArray(data)?data:[];\nconst now = Date.now();\nconst pending = [];\nfor (const e of events) {\n  const t0 = Number(e.price_t0);\n  const pub = new Date(e.published_at || e.created_at || 0).getTime();\n  if (!Number.isFinite(t0) || t0<=0 || !Number.isFinite(pub)) continue;\n  const asset = String((e.assets||[])[0]||'').toUpperCase();\n  const need1h = (e.move_1h_pct===null || e.move_1h_pct===undefined) && (now - pub) >= 3600000;\n  const need24h = (e.move_24h_pct===null || e.move_24h_pct===undefined) && (now - pub) >= 86400000;\n  if (need1h) pending.push({event_url:e.url, window:'1h', asset, price_t0:t0});\n  if (need24h) pending.push({event_url:e.url, window:'24h', asset, price_t0:t0});\n}\nconst sd=$getWorkflowStaticData('global'); sd.moves=[]; sd.eventsCtx={events, eventsSha:sha};\nreturn [{json:{pendingCount:pending.length, pending}}];\n"
       },
-      "id": "b6a91728-e8cf-4616-b6fc-b2fa47414de8",
-      "name": "Prepare 1h Items",
+      "id": "b4sel",
+      "name": "Select Pending Measurements",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        100
+        180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-p",
+              "leftValue": "={{ $json.pendingCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b4if",
+      "name": "Has Pending?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        420,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return ($json.pending||[]).map(p=>({json:p}));"
+      },
+      "id": "b4exp",
+      "name": "Expand Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "b4batch",
+      "name": "Each Pending",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        860,
+        140
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const MAP={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LINK:'chainlink',AVAX:'avalanche-2',ARB:'arbitrum',OP:'optimism',SUI:'sui',TON:'the-open-network',BNB:'binancecoin',LTC:'litecoin',TRX:'tron',DOT:'polkadot',MATIC:'matic-network',POL:'matic-network'};\nconst a = String(($json.assets||[])[0]||'').toUpperCase();\nconst cg = MAP[a]||null;\nreturn [{json:{...$json, coingecko_id:cg}}];\n"
+        "jsCode": "const MAP={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LINK:'chainlink',AVAX:'avalanche-2',ARB:'arbitrum',OP:'optimism',SUI:'sui',TON:'the-open-network',BNB:'binancecoin',LTC:'litecoin',TRX:'tron',DOT:'polkadot',MATIC:'matic-network',POL:'matic-network'};\nconst a = String($json.asset||'').toUpperCase();\nreturn [{json:{...$json, coingecko_id: MAP[a]||null}}];\n"
       },
-      "id": "42577da3-5660-4d18-a331-221dc548c4d8",
-      "name": "Map to CoinGecko + Fetch URL",
+      "id": "b4map",
+      "name": "Map to CoinGecko",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        100
+        1080,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cg",
+              "leftValue": "={{ $json.coingecko_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b4cgif",
+      "name": "Has CoinGecko ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        60
       ]
     },
     {
       "parameters": {
         "method": "GET",
         "url": "=https://api.coingecko.com/api/v3/simple/price?ids={{$json.coingecko_id}}&vs_currencies=usd",
-        "options": {},
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -106,207 +202,307 @@
               "value": "application/json"
             }
           ]
-        }
+        },
+        "options": {}
       },
-      "id": "be13b514-0d53-4343-9c93-2e1c0a8b1ae0",
-      "name": "Fetch Current Price 1h",
+      "id": "b4price",
+      "name": "Fetch Current Price",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        100
+        1520,
+        -20
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const orig = $('Map to CoinGecko + Fetch URL').item.json;\nconst cg = orig.coingecko_id; let priceNow = null;\ntry { priceNow = Number($json?.[cg]?.usd); if(!Number.isFinite(priceNow)||priceNow<=0) priceNow=null; } catch(e){}\nif(priceNow===null || !orig.price_t0) return [];\nconst pct = ((priceNow - Number(orig.price_t0)) / Number(orig.price_t0)) * 100;\nreturn [{json:{id:orig.id, price_1h:priceNow, move_1h_pct:Number(pct.toFixed(4))}}];\n"
+        "jsCode": "const orig = $('Map to CoinGecko').first().json;\nconst cg = orig.coingecko_id; let priceNow = null;\ntry { priceNow = Number($json?.[cg]?.usd); if(!Number.isFinite(priceNow)||priceNow<=0) priceNow=null; } catch(e){}\nif(priceNow===null) return [{json:{skipped:true}}];\nconst pct = Number((((priceNow - Number(orig.price_t0)) / Number(orig.price_t0)) * 100).toFixed(4));\nconst out = {event_url: orig.event_url, window: orig.window};\nif(orig.window==='1h'){ out.price_1h = priceNow; out.move_1h_pct = pct; }\nelse { out.price_24h = priceNow; out.move_24h_pct = pct; }\nconst sd=$getWorkflowStaticData('global'); if(!Array.isArray(sd.moves)) sd.moves=[]; sd.moves.push(out);\nreturn [{json:out}];\n"
       },
-      "id": "bcccd55e-bc7a-40f8-a1be-cac684d83936",
-      "name": "Calc 1h Move",
+      "id": "b4calc",
+      "name": "Calc Move",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        100
+        1740,
+        -20
       ]
     },
     {
-      "parameters": {
-        "method": "PATCH",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?id=eq.{{$json.id}}",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "return=minimal"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ price_1h: $json.price_1h, move_1h_pct: $json.move_1h_pct }) }}"
-      },
-      "id": "caef3516-03a5-4fd0-8df9-2d3561e54d4c",
-      "name": "Patch 1h Event",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "parameters": {},
+      "id": "b4skip",
+      "name": "Skip (no CG id)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
       "position": [
-        1100,
-        100
-      ],
-      "onError": "continueRegularOutput"
+        1520,
+        140
+      ]
     },
     {
-      "parameters": {
-        "method": "GET",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?select=id,assets,price_t0,published_at&move_24h_pct=is.null&price_t0=not.is.null&published_at=not.is.null&published_at=lt.{{new Date(Date.now()-86400000).toISOString()}}&order=published_at.asc&limit=50",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            }
-          ]
-        }
-      },
-      "id": "741f938a-12ac-443c-98ec-85ed1fbef4ea",
-      "name": "Get Pending 24h",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "parameters": {},
+      "id": "b4back",
+      "name": "Back to Batch",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
       "position": [
-        -20,
-        340
-      ],
-      "onError": "continueRegularOutput"
+        1960,
+        60
+      ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const rows = Array.isArray($json) ? $json : [];\nreturn rows.map(r => ({json:{...r, _window:'24h'}}));\n"
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst EVENT_TYPES = ['regulation','etf','hack','listing','macro','upgrade','other'];\nfunction avg(vals){ if(!vals.length) return 0; return Number((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(3)); }\nfunction buildImpactByLevel(events){\n  return [1,2,3].map(level=>{\n    const measured = events.filter(e=>Number(e.impact_predicted)===level && e.move_1h_pct!==null && e.move_1h_pct!==undefined);\n    const m1 = measured.map(e=>Math.abs(Number(e.move_1h_pct))).filter(Number.isFinite);\n    const m24 = measured.map(e=>e.move_24h_pct).filter(v=>v!==null&&v!==undefined).map(v=>Math.abs(Number(v))).filter(Number.isFinite);\n    return {impact_predicted:level,sample_size:measured.length,avg_abs_move_1h:avg(m1),avg_abs_move_24h:avg(m24)};\n  });\n}\nfunction buildImpactStats(events){\n  return EVENT_TYPES.map(type=>{\n    const measured = events.filter(e=>e.event_type===type && e.move_1h_pct!==null && e.move_1h_pct!==undefined);\n    const m1 = measured.map(e=>Math.abs(Number(e.move_1h_pct))).filter(Number.isFinite);\n    const m24 = measured.map(e=>e.move_24h_pct).filter(v=>v!==null&&v!==undefined).map(v=>Math.abs(Number(v))).filter(Number.isFinite);\n    const directional = measured.filter(e=>e.sentiment!=='neutral' && e.move_24h_pct!==null && e.move_24h_pct!==undefined);\n    const hits = directional.filter(e=>{ const m=Number(e.move_24h_pct); return (e.sentiment==='bullish'&&m>0)||(e.sentiment==='bearish'&&m<0); });\n    return {event_type:type,sample_size:measured.length,avg_abs_move_1h:avg(m1),avg_abs_move_24h:avg(m24),hit_rate_24h: directional.length>0?Number((hits.length/directional.length).toFixed(3)):null};\n  });\n}\n\nconst sd = $getWorkflowStaticData('global');\nconst ctx = sd.eventsCtx || {};\nconst events = Array.isArray(ctx.events)?JSON.parse(JSON.stringify(ctx.events)):[];\nconst moves = Array.isArray(sd.moves)?sd.moves.filter(m=>m && m.event_url):[];\nsd.moves = []; sd.eventsCtx = null;\nif(!moves.length) return [];\nconst byUrl = new Map(events.map(e=>[String(e.url||''), e]));\nlet changed=false;\nfor(const m of moves){\n  const e = byUrl.get(String(m.event_url));\n  if(!e) continue;\n  if(m.window==='1h' && (e.move_1h_pct==null || e.move_1h_pct===undefined)){ e.price_1h=m.price_1h; e.move_1h_pct=m.move_1h_pct; changed=true; }\n  if(m.window==='24h' && (e.move_24h_pct==null || e.move_24h_pct===undefined)){ e.price_24h=m.price_24h; e.move_24h_pct=m.move_24h_pct; changed=true; }\n}\nif(!changed) return [];\nevents.sort((a,b)=> new Date(b.published_at||b.created_at||0).getTime() - new Date(a.published_at||a.created_at||0).getTime());\nconst impactStats = buildImpactStats(events);\nconst impactByLevel = buildImpactByLevel(events);\nreturn [\n  {json:{...makePut('events.json', events, ctx.eventsSha, `chore(data): update price measurements (${moves.length})`), _order:1}},\n  {json:{_file:'impact-stats.json', _data:impactStats, _message:`chore(data): update price measurements (${moves.length})`, _order:2}},\n  {json:{_file:'impact-by-level.json', _data:impactByLevel, _message:`chore(data): update price measurements (${moves.length})`, _order:3}},\n];\n"
       },
-      "id": "561c6050-6021-46b0-9ce7-8b947ccba0cf",
-      "name": "Prepare 24h Items",
+      "id": "b4apply",
+      "name": "Apply Moves + Build Files",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
+        1080,
         340
       ]
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const MAP={BTC:'bitcoin',ETH:'ethereum',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',LINK:'chainlink',AVAX:'avalanche-2',ARB:'arbitrum',OP:'optimism',SUI:'sui',TON:'the-open-network',BNB:'binancecoin',LTC:'litecoin',TRX:'tron',DOT:'polkadot',MATIC:'matic-network',POL:'matic-network'};\nconst a = String(($json.assets||[])[0]||'').toUpperCase();\nconst cg = MAP[a]||null;\nreturn [{json:{...$json, coingecko_id:cg}}];\n"
+        "mode": "runOnceForAllItems",
+        "jsCode": "const src=$('Apply Moves + Build Files').all().map(i=>i.json).find(j=>j._order===1); return src?[{json:src}]:[];"
       },
-      "id": "c2283b9f-295b-4ed6-8a01-adbc78a48a7d",
-      "name": "Map to CoinGecko 24h",
+      "id": "b4pev",
+      "name": "Prepare PUT events",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
-        340
+        1320,
+        260
       ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
+      },
+      "id": "b4uev",
+      "name": "PUT events.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        260
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://api.coingecko.com/api/v3/simple/price?ids={{$json.coingecko_id}}&vs_currencies=usd",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Accept",
-              "value": "application/json"
-            }
-          ]
-        }
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/impact-stats.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
       },
-      "id": "cc78a599-17f5-47b4-9c60-353f3400ad98",
-      "name": "Fetch Current Price 24h",
+      "id": "b4gst",
+      "name": "GET impact-stats.json sha",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        340
+        1320,
+        360
       ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const orig = $('Map to CoinGecko 24h').item.json;\nconst cg = orig.coingecko_id; let priceNow = null;\ntry { priceNow = Number($json?.[cg]?.usd); if(!Number.isFinite(priceNow)||priceNow<=0) priceNow=null; } catch(e){}\nif(priceNow===null || !orig.price_t0) return [];\nconst pct = ((priceNow - Number(orig.price_t0)) / Number(orig.price_t0)) * 100;\nreturn [{json:{id:orig.id, price_24h:priceNow, move_24h_pct:Number(pct.toFixed(4))}}];\n"
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst {sha}=decodeContent($json);\nconst src=$('Apply Moves + Build Files').all().map(i=>i.json).find(j=>j._file==='impact-stats.json');\nreturn [{json: makePut('impact-stats.json', src._data, sha, src._message)}];\n"
       },
-      "id": "51a83ea0-b0af-4e79-8ae6-79dc205e898f",
-      "name": "Calc 24h Move",
+      "id": "b4pst",
+      "name": "Prepare PUT impact-stats",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
-        340
+        1540,
+        360
       ]
     },
     {
       "parameters": {
-        "method": "PATCH",
-        "url": "={{$env.SUPABASE_URL}}/rest/v1/events?id=eq.{{$json.id}}",
-        "options": {},
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "apikey",
-              "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "return=minimal"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ price_24h: $json.price_24h, move_24h_pct: $json.move_24h_pct }) }}"
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
       },
-      "id": "5830ecd5-b3c4-4a62-9b53-2d4ee2c65053",
-      "name": "Patch 24h Event",
+      "id": "b4ust",
+      "name": "PUT impact-stats.json",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
-        340
+        1760,
+        360
       ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.github.com/repos/' + ($env.GITHUB_OWNER || 'alexbecerradev') + '/' + ($env.GITHUB_REPO || 'argossignal') + '/contents/' + (($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\\\/+|\\\\/+$/g,'')) + '/impact-by-level.json?ref=' + ($env.GITHUB_BRANCH || 'master') }}",
+        "options": {}
+      },
+      "id": "b4glv",
+      "name": "GET impact-by-level.json sha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        460
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          }
+        ]
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nfunction ghEnv(){\n  return {\n    owner: $env.GITHUB_OWNER || 'alexbecerradev',\n    repo: $env.GITHUB_REPO || 'argossignal',\n    branch: $env.GITHUB_BRANCH || 'master',\n    path: ($env.GITHUB_DATA_PATH || 'public/data').replace(/^\\/+|\\/+$/g,'')\n  };\n}\nfunction ghUrl(file){ const e=ghEnv(); return `https://api.github.com/repos/${e.owner}/${e.repo}/contents/${e.path}/${file}`; }\nfunction decodeContent(resp){\n  if(!resp || resp.message==='Not Found' || resp.status==='404') return {sha:null,data:null,notFound:true};\n  if(resp.content && resp.encoding==='base64'){\n    const txt = Buffer.from(String(resp.content).replace(/\\n/g,''),'base64').toString('utf8');\n    try { return {sha:resp.sha||null,data:JSON.parse(txt),notFound:false}; } catch(e){ return {sha:resp.sha||null,data:null,notFound:false,parseError:String(e)}; }\n  }\n  // sometimes n8n may return array or other\n  if(Array.isArray(resp)) return {sha:null,data:resp,notFound:false};\n  return {sha:resp.sha||null,data:null,notFound:true};\n}\nfunction makePut(file, data, sha, message){\n  const e=ghEnv();\n  const content = Buffer.from(JSON.stringify(data, null, 2) + '\\n','utf8').toString('base64');\n  const body = {message, content, branch:e.branch};\n  if(sha) body.sha = sha;\n  return {_gh_url: ghUrl(file), _gh_body: body, _gh_file:file};\n}\n\nconst {sha}=decodeContent($json);\nconst src=$('Apply Moves + Build Files').all().map(i=>i.json).find(j=>j._file==='impact-by-level.json');\nreturn [{json: makePut('impact-by-level.json', src._data, sha, src._message)}];\n"
+      },
+      "id": "b4plv",
+      "name": "Prepare PUT impact-by-level",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json._gh_url }}",
+        "options": {}
+      },
+      "id": "b4ulv",
+      "name": "PUT impact-by-level.json",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        460
+      ],
+      "sendHeaders": true,
+      "headerParameters": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "value": "Bearer ={{ $env.GITHUB_TOKEN }}"
+          },
+          {
+            "name": "Accept",
+            "value": "application/vnd.github+json"
+          },
+          {
+            "name": "X-GitHub-Api-Version",
+            "value": "2022-11-28"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($json._gh_body) }}",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "b4noop",
+      "name": "No Pending",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        640,
+        320
+      ]
     }
   ],
   "connections": {
@@ -314,122 +510,225 @@
       "main": [
         [
           {
-            "node": "Get Pending 1h",
+            "node": "GET events.json from GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET events.json from GitHub": {
+      "main": [
+        [
+          {
+            "node": "Select Pending Measurements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Pending Measurements": {
+      "main": [
+        [
+          {
+            "node": "Has Pending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Pending?": {
+      "main": [
+        [
+          {
+            "node": "Expand Pending",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Pending": {
+      "main": [
+        [
+          {
+            "node": "Each Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each Pending": {
+      "main": [
+        [
+          {
+            "node": "Apply Moves + Build Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Map to CoinGecko",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to CoinGecko": {
+      "main": [
+        [
+          {
+            "node": "Has CoinGecko ID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has CoinGecko ID?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Current Price",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (no CG id)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Current Price": {
+      "main": [
+        [
+          {
+            "node": "Calc Move",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calc Move": {
+      "main": [
+        [
+          {
+            "node": "Back to Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip (no CG id)": {
+      "main": [
+        [
+          {
+            "node": "Back to Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back to Batch": {
+      "main": [
+        [
+          {
+            "node": "Each Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Moves + Build Files": {
+      "main": [
+        [
+          {
+            "node": "Prepare PUT events",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Get Pending 24h",
+            "node": "GET impact-stats.json sha",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GET impact-by-level.json sha",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Get Pending 1h": {
+    "Prepare PUT events": {
       "main": [
         [
           {
-            "node": "Prepare 1h Items",
+            "node": "PUT events.json",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Prepare 1h Items": {
+    "GET impact-stats.json sha": {
       "main": [
         [
           {
-            "node": "Map to CoinGecko + Fetch URL",
+            "node": "Prepare PUT impact-stats",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Map to CoinGecko + Fetch URL": {
+    "Prepare PUT impact-stats": {
       "main": [
         [
           {
-            "node": "Fetch Current Price 1h",
+            "node": "PUT impact-stats.json",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch Current Price 1h": {
+    "GET impact-by-level.json sha": {
       "main": [
         [
           {
-            "node": "Calc 1h Move",
+            "node": "Prepare PUT impact-by-level",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Calc 1h Move": {
+    "Prepare PUT impact-by-level": {
       "main": [
         [
           {
-            "node": "Patch 1h Event",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Pending 24h": {
-      "main": [
-        [
-          {
-            "node": "Prepare 24h Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Prepare 24h Items": {
-      "main": [
-        [
-          {
-            "node": "Map to CoinGecko 24h",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Map to CoinGecko 24h": {
-      "main": [
-        [
-          {
-            "node": "Fetch Current Price 24h",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fetch Current Price 24h": {
-      "main": [
-        [
-          {
-            "node": "Calc 24h Move",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Calc 24h Move": {
-      "main": [
-        [
-          {
-            "node": "Patch 24h Event",
+            "node": "PUT impact-by-level.json",
             "type": "main",
             "index": 0
           }
