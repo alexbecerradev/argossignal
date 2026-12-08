@@ -1,0 +1,51 @@
+[
+  {
+    "event_type": "regulation",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  },
+  {
+    "event_type": "etf",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  },
+  {
+    "event_type": "hack",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  },
+  {
+    "event_type": "listing",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  },
+  {
+    "event_type": "macro",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  },
+  {
+    "event_type": "upgrade",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  },
+  {
+    "event_type": "other",
+    "sample_size": 0,
+    "avg_abs_move_1h": 0,
+    "avg_abs_move_24h": 0,
+    "hit_rate_24h": null
+  }
+]
