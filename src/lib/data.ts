@@ -1593,8 +1593,25 @@ function staticCalendarEvents(filters: CalendarFilters): Promise<CalendarEvent[]
     const upperBound =
       range === "today" ? endOfToday.getTime() : now + (range === "7d" ? 7 : 30) * DAY;
 
-    return rows
-      .map((row) => mapCalendarEvent(row, locale))
+    const deduped = new Map<string, CalendarEvent>();
+    for (const row of rows) {
+      const event = mapCalendarEvent(row, locale);
+      // Stable dedupe key: normalized title + asset + category (defensive against duplicate rows).
+      const key = `${event.title.trim().toLowerCase()}||${String(event.asset).trim().toUpperCase()}||${String(event.category).trim().toLowerCase()}`;
+      const prev = deduped.get(key);
+      if (!prev) {
+        deduped.set(key, event);
+        continue;
+      }
+      const prevTime = new Date(prev.scheduled_at).getTime();
+      const nextTime = new Date(event.scheduled_at).getTime();
+      const keepNext =
+        (!Number.isFinite(prevTime) && Number.isFinite(nextTime)) ||
+        (Number.isFinite(prevTime) && Number.isFinite(nextTime) && nextTime < prevTime);
+      if (keepNext) deduped.set(key, event);
+    }
+
+    return Array.from(deduped.values())
       .filter((event) => {
         const time = new Date(event.scheduled_at).getTime();
         if (time < now || time > upperBound) return false;
