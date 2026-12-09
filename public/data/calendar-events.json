@@ -30,6 +30,16 @@
     "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm"
   },
   {
+    "id": 10,
+    "title": "US CPI Release (demo)",
+    "title_en": "US CPI Release (demo)",
+    "asset": "BTC",
+    "category": "Macro",
+    "scheduled_at": "2026-12-11T03:01:00.655Z",
+    "impact": 3,
+    "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+  },
+  {
     "id": 3,
     "title": "Ethereum Network Upgrade Window (demo)",
     "title_en": "Ethereum Network Upgrade Window (demo)",
@@ -60,6 +70,16 @@
     "source_url": "https://ethereum.org/en/roadmap/"
   },
   {
+    "id": 12,
+    "title": "Ethereum Network Upgrade Window (demo)",
+    "title_en": "Ethereum Network Upgrade Window (demo)",
+    "asset": "ETH",
+    "category": "Upgrade",
+    "scheduled_at": "2026-12-14T03:01:00.655Z",
+    "impact": 2,
+    "source_url": "https://ethereum.org/en/roadmap/"
+  },
+  {
     "id": 2,
     "title": "FOMC Rate Decision (demo)",
     "title_en": "FOMC Rate Decision (demo)",
@@ -86,6 +106,16 @@
     "asset": "BTC",
     "category": "Macro",
     "scheduled_at": "2026-12-15T23:00:57.033Z",
+    "impact": 3,
+    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+    "id": 11,
+    "title": "FOMC Rate Decision (demo)",
+    "title_en": "FOMC Rate Decision (demo)",
+    "asset": "BTC",
+    "category": "Macro",
+    "scheduled_at": "2026-12-16T03:01:00.655Z",
     "impact": 3,
     "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
   }
