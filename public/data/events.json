@@ -39,9 +39,9 @@
     "summary_es": "Investigadores de Ethereum planean actualizaciones de billeteras para 2027 frente a la incertidumbre en Bitcoin, según insiders del sector.",
     "summary_en": "Ethereum researchers plan wallet upgrades for 2027 amid Bitcoin's uncertainty, according to industry insiders.",
     "price_t0": 50870,
-    "price_1h": null,
+    "price_1h": 50377,
     "price_24h": null,
-    "move_1h_pct": null,
+    "move_1h_pct": -0.9691,
     "move_24h_pct": null
   },
   {
@@ -956,9 +956,9 @@
     "summary_en": "GameStop liquidated its $500 million crypto investment, selling $328.7 million in BTC at a loss of nearly 20%.",
     "price_t0": 47523,
     "price_1h": 47062,
-    "price_24h": null,
+    "price_24h": 50377,
     "move_1h_pct": -0.9701,
-    "move_24h_pct": null
+    "move_24h_pct": 6.0055
   },
   {
     "id": 68,
