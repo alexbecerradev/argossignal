@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": 1,
+    "title": "Tasa de fondos federales (Fed)",
+    "title_en": "Federal Funds Rate",
+    "asset": "BTC",
+    "category": "Macro",
+    "scheduled_at": "2026-12-09T19:00:00.000Z",
+    "impact": 3,
+    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  },
+  {
+    "id": 2,
+    "title": "IPC mensual (EE.UU.)",
+    "title_en": "CPI m/m",
+    "asset": "BTC",
+    "category": "Macro",
+    "scheduled_at": "2026-12-10T13:30:00.000Z",
+    "impact": 3,
+    "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+  }
+]
