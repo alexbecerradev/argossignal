@@ -43,9 +43,9 @@
   },
   {
     "event_type": "other",
-    "sample_size": 2,
-    "avg_abs_move_1h": 1.643,
-    "avg_abs_move_24h": 3.963,
-    "hit_rate_24h": 0.5
+    "sample_size": 1,
+    "avg_abs_move_1h": 2.315,
+    "avg_abs_move_24h": 1.921,
+    "hit_rate_24h": 1
   }
 ]
