@@ -17,10 +17,10 @@
     "summary_es": "Coinbase lanza 11 tokens tokenizados en Base que rastrean ETFs de iShares de BlackRock, incluyendo IBIT, tras superar los 11 mil millones de dólares en volumen de acciones tokenizadas.",
     "summary_en": "Coinbase launches 11 tokenized shares on Base tracking BlackRock's iShares ETFs, including IBIT, after tokenized stocks surpassed $11 billion in trading volume.",
     "price_t0": 43396,
-    "price_1h": null,
-    "price_24h": null,
-    "move_1h_pct": null,
-    "move_24h_pct": null
+    "price_1h": 45936,
+    "price_24h": 45936,
+    "move_1h_pct": 5.8531,
+    "move_24h_pct": 5.8531
   },
   {
     "id": 300,
