@@ -1,5 +1,64 @@
 [
   {
+    "url": "https://www.coindesk.com/markets/2026/12/19/bitcoin-tops-usd47-000-in-6-jump-as-crypto-rally-wipes-out-usd313m-in-btc-eth-shorts",
+    "title": "Bitcoin tops $47,000 in 6% jump as crypto rally wipes out $313M in BTC, ETH shorts",
+    "title_en": "Bitcoin tops $47,000 in 6% jump as crypto rally wipes out $313M in BTC, ETH shorts",
+    "source": "Francisco Rodrigues",
+    "published_at": "2026-12-19T12:39:00.000Z",
+    "assets": [
+      "BTC",
+      "ETH"
+    ],
+    "event_type": "other",
+    "sentiment": "bullish",
+    "impact_predicted": 2,
+    "confidence": 0.95,
+    "summary_es": "Bitcoin sube 6% a $47,000 y elimina $313M en cortos, mientras el interés en abierto de BTC cae y el de ETH sube.",
+    "summary_en": "Bitcoin jumps 6% to $47,000, wiping out $313M in shorts, as BTC open interest falls and ETH rises.",
+    "classified_at": "2026-12-19T12:49:00.892Z",
+    "measured_asset": "BTC",
+    "baseline_reason": null,
+    "price_t0": 47179,
+    "price_t0_at": "2026-12-19T12:49:01.213Z",
+    "quote_t0_at": "2026-12-19T12:48:23.000Z",
+    "price_1h": null,
+    "price_24h": null,
+    "move_1h_pct": null,
+    "move_24h_pct": null,
+    "id": 355,
+    "created_at": "2026-12-19T12:49:02.435Z",
+    "status_1h": "pending",
+    "status_24h": "pending"
+  },
+  {
+    "url": "https://www.coindesk.com/policy/2026/12/18/army-sergeant-who-won-usd400-000-on-polymarket-maduro-trade-convicted-of-wire-fraud",
+    "title": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
+    "title_en": "Army sergeant who won $400,000 on Polymarket Maduro trade convicted of wire fraud",
+    "source": "Nikhilesh De",
+    "published_at": "2026-12-18T23:42:28.000Z",
+    "assets": [],
+    "event_type": "other",
+    "sentiment": "neutral",
+    "impact_predicted": 1,
+    "confidence": 0.95,
+    "summary_es": "Un sargento del ejército fue condenado por fraude por su uso de información no pública en una apuesta de Polymarket sobre Maduro.",
+    "summary_en": "An army sergeant was convicted of fraud for using non-public information in a Polymarket bet regarding Maduro.",
+    "classified_at": "2026-12-19T12:49:02.290Z",
+    "measured_asset": null,
+    "baseline_reason": "no_asset",
+    "price_t0": null,
+    "price_t0_at": null,
+    "quote_t0_at": null,
+    "price_1h": null,
+    "price_24h": null,
+    "move_1h_pct": null,
+    "move_24h_pct": null,
+    "id": 356,
+    "created_at": "2026-12-19T12:49:02.435Z",
+    "status_1h": "no_baseline",
+    "status_24h": "no_baseline"
+  },
+  {
     "id": 349,
     "created_at": "2026-12-18T23:00:35.452Z",
     "url": "https://cointelegraph.com/news/binance-restricts-kucoin-transactions-following-eu-sanctions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
@@ -18,7 +77,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 350,
@@ -41,7 +102,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 351,
@@ -64,7 +127,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 352,
@@ -85,7 +150,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 353,
@@ -106,7 +173,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 347,
@@ -127,7 +196,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 348,
@@ -151,7 +222,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 354,
@@ -174,7 +247,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 318,
@@ -195,7 +270,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 319,
@@ -218,7 +295,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 303,
@@ -241,7 +320,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 320,
@@ -264,7 +345,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 321,
@@ -285,7 +368,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 304,
@@ -308,7 +393,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 322,
@@ -331,7 +418,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 305,
@@ -354,7 +443,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 323,
@@ -379,7 +470,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 306,
@@ -402,7 +495,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 324,
@@ -425,7 +520,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 325,
@@ -446,7 +543,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 326,
@@ -469,7 +568,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 327,
@@ -490,7 +591,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 307,
@@ -511,7 +614,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 328,
@@ -534,7 +639,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 329,
@@ -555,7 +662,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 308,
@@ -576,7 +685,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 330,
@@ -600,7 +711,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 331,
@@ -624,7 +737,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 309,
@@ -647,7 +762,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 332,
@@ -670,7 +787,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 333,
@@ -691,7 +810,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 310,
@@ -712,7 +833,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 311,
@@ -736,7 +859,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 334,
@@ -757,7 +882,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 335,
@@ -781,7 +908,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 312,
@@ -802,7 +931,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 336,
@@ -823,7 +954,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 337,
@@ -844,7 +977,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 313,
@@ -867,7 +1002,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 338,
@@ -890,7 +1027,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 314,
@@ -913,7 +1052,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 339,
@@ -934,7 +1075,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 315,
@@ -957,7 +1100,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 340,
@@ -980,7 +1125,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 341,
@@ -1003,7 +1150,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 316,
@@ -1026,7 +1175,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 342,
@@ -1047,7 +1198,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 343,
@@ -1068,7 +1221,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 344,
@@ -1089,7 +1244,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 345,
@@ -1112,7 +1269,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 346,
@@ -1133,7 +1292,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 317,
@@ -1154,7 +1315,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 299,
@@ -1177,7 +1340,9 @@
     "price_1h": 45936,
     "price_24h": 45936,
     "move_1h_pct": 5.8531,
-    "move_24h_pct": 5.8531
+    "move_24h_pct": 5.8531,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 300,
@@ -1200,7 +1365,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 301,
@@ -1223,7 +1390,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 281,
@@ -1246,7 +1415,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 289,
@@ -1267,7 +1438,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 290,
@@ -1290,7 +1463,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 282,
@@ -1311,7 +1486,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 291,
@@ -1334,7 +1511,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 283,
@@ -1357,7 +1536,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 284,
@@ -1381,7 +1562,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 285,
@@ -1404,7 +1587,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 286,
@@ -1425,7 +1610,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 287,
@@ -1446,7 +1633,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 292,
@@ -1469,7 +1658,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 293,
@@ -1492,7 +1683,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 294,
@@ -1515,7 +1708,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 295,
@@ -1538,7 +1733,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 296,
@@ -1559,7 +1756,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 297,
@@ -1580,7 +1779,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 288,
@@ -1603,7 +1804,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 298,
@@ -1626,7 +1829,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 302,
@@ -1649,7 +1854,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 252,
@@ -1672,7 +1879,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 253,
@@ -1693,7 +1902,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 239,
@@ -1714,7 +1925,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 254,
@@ -1738,7 +1951,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 271,
@@ -1761,7 +1976,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 272,
@@ -1782,7 +1999,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 255,
@@ -1803,7 +2022,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 273,
@@ -1826,7 +2047,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 256,
@@ -1849,7 +2072,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 257,
@@ -1870,7 +2095,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 258,
@@ -1893,7 +2120,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 240,
@@ -1914,7 +2143,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 259,
@@ -1937,7 +2168,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 274,
@@ -1960,7 +2193,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 241,
@@ -1981,7 +2216,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 242,
@@ -2004,7 +2241,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 275,
@@ -2025,7 +2264,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 276,
@@ -2048,7 +2289,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 243,
@@ -2071,7 +2314,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 277,
@@ -2094,7 +2339,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 244,
@@ -2115,7 +2362,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 260,
@@ -2136,7 +2385,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 278,
@@ -2157,7 +2408,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 261,
@@ -2178,7 +2431,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 245,
@@ -2199,7 +2454,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 262,
@@ -2220,7 +2477,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 279,
@@ -2243,7 +2502,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 246,
@@ -2266,7 +2527,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 263,
@@ -2287,7 +2550,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 264,
@@ -2308,7 +2573,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 265,
@@ -2329,7 +2596,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 247,
@@ -2352,7 +2621,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 248,
@@ -2373,7 +2644,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 266,
@@ -2397,7 +2670,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 249,
@@ -2418,7 +2693,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 267,
@@ -2441,7 +2718,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 268,
@@ -2464,7 +2743,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 250,
@@ -2487,7 +2768,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 269,
@@ -2508,7 +2791,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 270,
@@ -2529,7 +2814,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 280,
@@ -2552,7 +2839,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 251,
@@ -2573,7 +2862,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 234,
@@ -2594,7 +2885,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 235,
@@ -2615,7 +2908,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 236,
@@ -2638,7 +2933,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 237,
@@ -2661,7 +2958,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 211,
@@ -2684,7 +2983,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 186,
@@ -2705,7 +3006,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 212,
@@ -2728,7 +3031,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 238,
@@ -2751,7 +3056,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 187,
@@ -2772,7 +3079,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 188,
@@ -2793,7 +3102,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 189,
@@ -2816,7 +3127,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 190,
@@ -2837,7 +3150,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 213,
@@ -2860,7 +3175,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 214,
@@ -2881,7 +3198,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 191,
@@ -2902,7 +3221,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 192,
@@ -2923,7 +3244,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 215,
@@ -2946,7 +3269,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 193,
@@ -2969,7 +3294,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 216,
@@ -2990,7 +3317,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 217,
@@ -3011,7 +3340,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 194,
@@ -3034,7 +3365,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 195,
@@ -3057,7 +3390,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 196,
@@ -3078,7 +3413,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 218,
@@ -3101,7 +3438,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 197,
@@ -3124,7 +3463,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 219,
@@ -3147,7 +3488,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 198,
@@ -3170,7 +3513,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 199,
@@ -3193,7 +3538,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 220,
@@ -3216,7 +3563,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 221,
@@ -3239,7 +3588,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 222,
@@ -3263,7 +3614,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 200,
@@ -3284,7 +3637,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 201,
@@ -3305,7 +3660,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 202,
@@ -3328,7 +3685,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 203,
@@ -3351,7 +3710,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 204,
@@ -3374,7 +3735,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 223,
@@ -3395,7 +3758,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 224,
@@ -3416,7 +3781,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 225,
@@ -3439,7 +3806,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 205,
@@ -3462,7 +3831,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 206,
@@ -3485,7 +3856,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 207,
@@ -3506,7 +3879,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 208,
@@ -3527,7 +3902,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 209,
@@ -3548,7 +3925,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 210,
@@ -3571,7 +3950,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 226,
@@ -3592,7 +3973,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 227,
@@ -3615,7 +3998,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 228,
@@ -3636,7 +4021,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 229,
@@ -3657,7 +4044,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 230,
@@ -3678,7 +4067,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 231,
@@ -3703,7 +4094,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 232,
@@ -3726,7 +4119,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 233,
@@ -3749,7 +4144,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 162,
@@ -3772,7 +4169,9 @@
     "price_1h": 46807,
     "price_24h": 46627,
     "move_1h_pct": 2.3149,
-    "move_24h_pct": 1.9214
+    "move_24h_pct": 1.9214,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 174,
@@ -3793,7 +4192,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 175,
@@ -3816,7 +4217,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 163,
@@ -3839,7 +4242,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 176,
@@ -3862,7 +4267,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 177,
@@ -3885,7 +4292,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 164,
@@ -3908,7 +4317,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 165,
@@ -3931,7 +4342,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 178,
@@ -3952,7 +4365,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 179,
@@ -3975,7 +4390,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 180,
@@ -3998,7 +4415,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 166,
@@ -4021,7 +4440,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 167,
@@ -4042,7 +4463,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 168,
@@ -4065,7 +4488,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 169,
@@ -4090,7 +4515,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 170,
@@ -4113,7 +4540,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 171,
@@ -4134,7 +4563,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 172,
@@ -4157,7 +4588,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 181,
@@ -4178,7 +4611,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 182,
@@ -4201,7 +4636,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 183,
@@ -4225,7 +4662,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 184,
@@ -4248,7 +4687,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 173,
@@ -4269,7 +4710,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 185,
@@ -4290,7 +4733,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 154,
@@ -4313,7 +4758,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 155,
@@ -4334,7 +4781,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 156,
@@ -4357,7 +4806,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 146,
@@ -4378,7 +4829,9 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   },
   {
     "id": 147,
@@ -4401,50 +4854,8 @@
     "price_1h": null,
     "price_24h": null,
     "move_1h_pct": null,
-    "move_24h_pct": null
-  },
-  {
-    "id": 157,
-    "created_at": "2026-12-10T23:00:54.356Z",
-    "url": "https://cointelegraph.com/interview/americanfortress-pitches-free-quantum-shield-bitcoin-blind-spots?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-    "title": "AmericanFortress pitches free quantum shield for Bitcoin, with blind spots",
-    "title_en": "AmericanFortress pitches free quantum shield for Bitcoin, with blind spots",
-    "source": "Cointelegraph by Jona Jaupi",
-    "published_at": "2026-12-10T19:01:26.000Z",
-    "assets": [
-      "BTC"
-    ],
-    "event_type": "other",
-    "sentiment": "neutral",
-    "impact_predicted": 2,
-    "confidence": 0.85,
-    "summary_es": "AmericanFortress presentará pronto una propuesta de integración de seguridad cuántica para Bitcoin, aunque la tecnología podría no proteger las billeteras más antiguas de la red.",
-    "summary_en": "AmericanFortress will soon unveil a quantum security integration proposal for Bitcoin, though the technology may fail to protect the network's oldest wallets.",
-    "price_t0": null,
-    "price_1h": null,
-    "price_24h": null,
-    "move_1h_pct": null,
-    "move_24h_pct": null
-  },
-  {
-    "id": 148,
-    "created_at": "2026-12-10T23:00:54.356Z",
-    "url": "https://www.coindesk.com/business/2026/12/10/how-the-trump-family-s-crypto-venture-became-lender-borrower-and-depositor-all-at-once",
-    "title": "How the Trump family's crypto venture became lender, borrower and depositor all at once",
-    "title_en": "How the Trump family's crypto venture became lender, borrower and depositor all at once",
-    "source": "Shaurya Malwa",
-    "published_at": "2026-12-10T18:01:59.000Z",
-    "assets": [],
-    "event_type": "other",
-    "sentiment": "neutral",
-    "impact_predicted": 2,
-    "confidence": 0.85,
-    "summary_es": "Los registros de blockchain revelan que World Liberty Financial, vinculada a la familia Trump, utilizó sus tokens y depósitos para gestionar préstamos, tras generar más de $1,000 millones el año pasado.",
-    "summary_en": "Blockchain records reveal that World Liberty Financial, linked to the Trump family, used its tokens and deposits to manage borrowing after generating over $1 billion last year.",
-    "price_t0": null,
-    "price_1h": null,
-    "price_24h": null,
-    "move_1h_pct": null,
-    "move_24h_pct": null
+    "move_24h_pct": null,
+    "status_1h": "legacy",
+    "status_24h": "legacy"
   }
 ]
