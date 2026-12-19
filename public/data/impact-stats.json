@@ -2,50 +2,71 @@
   {
     "event_type": "regulation",
     "sample_size": 0,
-    "avg_abs_move_1h": 0,
-    "avg_abs_move_24h": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
     "hit_rate_24h": null
   },
   {
     "event_type": "etf",
     "sample_size": 0,
-    "avg_abs_move_1h": 0,
-    "avg_abs_move_24h": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
     "hit_rate_24h": null
   },
   {
     "event_type": "hack",
     "sample_size": 0,
-    "avg_abs_move_1h": 0,
-    "avg_abs_move_24h": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
     "hit_rate_24h": null
   },
   {
     "event_type": "listing",
-    "sample_size": 1,
-    "avg_abs_move_1h": 5.853,
-    "avg_abs_move_24h": 5.853,
-    "hit_rate_24h": 1
+    "sample_size": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
+    "hit_rate_24h": null
   },
   {
     "event_type": "macro",
     "sample_size": 0,
-    "avg_abs_move_1h": 0,
-    "avg_abs_move_24h": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
     "hit_rate_24h": null
   },
   {
     "event_type": "upgrade",
     "sample_size": 0,
-    "avg_abs_move_1h": 0,
-    "avg_abs_move_24h": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
     "hit_rate_24h": null
   },
   {
     "event_type": "other",
-    "sample_size": 1,
-    "avg_abs_move_1h": 2.315,
-    "avg_abs_move_24h": 1.921,
-    "hit_rate_24h": 1
+    "sample_size": 0,
+    "sample_size_1h": 0,
+    "sample_size_24h": 0,
+    "avg_abs_move_1h": null,
+    "avg_abs_move_24h": null,
+    "directional_sample_size_24h": 0,
+    "hit_rate_24h": null
   }
 ]
