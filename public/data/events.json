@@ -50,14 +50,16 @@
     "price_t0": 1488.55,
     "price_t0_at": "2026-12-21T13:00:03.732Z",
     "quote_t0_at": "2026-12-21T12:59:27.000Z",
-    "price_1h": null,
+    "price_1h": 1491.18,
     "price_24h": null,
-    "move_1h_pct": null,
+    "move_1h_pct": 0.1767,
     "move_24h_pct": null,
     "id": 48,
     "created_at": "2026-12-21T13:00:09.620Z",
-    "status_1h": "pending",
-    "status_24h": "pending"
+    "status_1h": "measured",
+    "status_24h": "pending",
+    "price_1h_at": "2026-12-21T14:06:22.000Z",
+    "received_1h_at": "2026-12-21T14:07:00.813Z"
   },
   {
     "url": "https://cointelegraph.com/news/coinbase-kakao-pay-korean-won-stablecoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
