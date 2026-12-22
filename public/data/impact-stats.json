@@ -41,10 +41,10 @@
   },
   {
     "event_type": "macro",
-    "sample_size": 0,
-    "sample_size_1h": 0,
+    "sample_size": 1,
+    "sample_size_1h": 1,
     "sample_size_24h": 0,
-    "avg_abs_move_1h": null,
+    "avg_abs_move_1h": 0.197,
     "avg_abs_move_24h": null,
     "directional_sample_size_24h": 0,
     "hit_rate_24h": null
