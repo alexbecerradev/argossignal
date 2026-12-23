@@ -1029,15 +1029,17 @@
     "price_t0_at": "2026-12-22T13:15:03.373Z",
     "quote_t0_at": "2026-12-22T13:14:54.000Z",
     "price_1h": 45331,
-    "price_24h": null,
+    "price_24h": 47150,
     "move_1h_pct": 0.3276,
-    "move_24h_pct": null,
+    "move_24h_pct": 4.3534,
     "id": 57,
     "created_at": "2026-12-22T13:15:11.803Z",
     "status_1h": "measured",
-    "status_24h": "pending",
+    "status_24h": "measured",
     "price_1h_at": "2026-12-22T14:21:00.000Z",
-    "received_1h_at": "2026-12-22T14:22:00.784Z"
+    "received_1h_at": "2026-12-22T14:22:00.784Z",
+    "price_24h_at": "2026-12-23T13:21:47.000Z",
+    "received_24h_at": "2026-12-23T13:22:01.168Z"
   },
   {
     "url": "https://www.coindesk.com/tech/2026/12/22/live-updates-bitcoin-steady-near-usd45-000-as-tech-sector-stumbles",
