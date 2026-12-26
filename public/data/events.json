@@ -700,6 +700,37 @@
     "status_24h": "no_baseline"
   },
   {
+    "url": "https://bitcoinmagazine.com/videos/shawn-owen-next-fed-print-inevitable-bitcoin-investing-outlook-2027",
+    "title": "Shawn Owen: Next Fed Print “Inevitable” — Bitcoin Investing Outlook 2027",
+    "title_en": "Shawn Owen: Next Fed Print “Inevitable” — Bitcoin Investing Outlook 2027",
+    "title_es": "Shawn Owen: La próxima emisión de la Fed es 'Inevitable' — Perspectiva de Inversión en Bitcoin 2027",
+    "source": "Patrick Green",
+    "published_at": "2026-12-24T17:30:07.000Z",
+    "assets": [
+      "BTC"
+    ],
+    "event_type": "macro",
+    "sentiment": "neutral",
+    "impact_predicted": 2,
+    "confidence": 0.9,
+    "summary_es": "El CEO de SALT Lending, Shawn Owen, anticipa una nueva emisión de la Fed y ofrece su perspectiva de inversión en Bitcoin para 2027 tras un año de alta volatilidad.",
+    "summary_en": "SALT Lending CEO Shawn Owen predicts the next Fed money print and shares his 2027 Bitcoin investment outlook following a volatile year.",
+    "classified_at": "2026-12-26T13:00:02.263Z",
+    "measured_asset": "BTC",
+    "baseline_reason": "late_ingestion",
+    "price_t0": null,
+    "price_t0_at": null,
+    "quote_t0_at": null,
+    "price_1h": null,
+    "price_24h": null,
+    "move_1h_pct": null,
+    "move_24h_pct": null,
+    "id": 165,
+    "created_at": "2026-12-26T13:00:02.325Z",
+    "status_1h": "no_baseline",
+    "status_24h": "no_baseline"
+  },
+  {
     "url": "https://cointelegraph.com/markets/bitcoin-nears-50k-as-global-tensions-ease-but-christmas-rally-faces-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
     "title": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
     "title_en": "Bitcoin nears $50K as global tensions ease, but Christmas rally faces risks",
