@@ -21,14 +21,16 @@
     "price_t0": 48429,
     "price_t0_at": "2026-12-28T15:00:03.167Z",
     "quote_t0_at": "2026-12-28T14:59:19.000Z",
-    "price_1h": null,
+    "price_1h": 48461,
     "price_24h": null,
-    "move_1h_pct": null,
+    "move_1h_pct": 0.0661,
     "move_24h_pct": null,
     "id": 195,
     "created_at": "2026-12-28T15:00:03.210Z",
-    "status_1h": "pending",
-    "status_24h": "pending"
+    "status_1h": "measured",
+    "status_24h": "pending",
+    "price_1h_at": "2026-12-28T16:06:53.000Z",
+    "received_1h_at": "2026-12-28T16:07:00.828Z"
   },
   {
     "url": "https://bitcoinmagazine.com/markets/bitcoin-price-slides-to-47646-strike",
