@@ -1,5 +1,36 @@
 [
   {
+    "url": "https://bitcoinmagazine.com/news/strive-asst-buys-94-bitcoin-at-48344",
+    "title": "Strive (ASST) Buys 94 Bitcoin at $48,344, Lifting Holdings to 44,444 BTC",
+    "title_en": "Strive (ASST) Buys 94 Bitcoin at $48,344, Lifting Holdings to 44,444 BTC",
+    "title_es": "Strive (ASST) compra 94 Bitcoin a $48,344, elevando sus tenencias a 44,444 BTC",
+    "source": "Micah Zimmerman",
+    "published_at": "2026-12-28T14:57:58.000Z",
+    "assets": [
+      "BTC"
+    ],
+    "event_type": "other",
+    "sentiment": "neutral",
+    "impact_predicted": 1,
+    "confidence": 0.95,
+    "summary_es": "Strive adquirió 94 BTC a un precio promedio de $48,344, aumentando su cartera a 44,444 BTC, mientras vendía $26.7 millones en acciones de Clase A.",
+    "summary_en": "Strive bought 94 BTC at an average of $48,344, increasing its holdings to 44,444 BTC, while selling $26.7 million in Class A stock.",
+    "classified_at": "2026-12-28T15:00:02.879Z",
+    "measured_asset": "BTC",
+    "baseline_reason": null,
+    "price_t0": 48429,
+    "price_t0_at": "2026-12-28T15:00:03.167Z",
+    "quote_t0_at": "2026-12-28T14:59:19.000Z",
+    "price_1h": null,
+    "price_24h": null,
+    "move_1h_pct": null,
+    "move_24h_pct": null,
+    "id": 195,
+    "created_at": "2026-12-28T15:00:03.210Z",
+    "status_1h": "pending",
+    "status_24h": "pending"
+  },
+  {
     "url": "https://bitcoinmagazine.com/markets/bitcoin-price-slides-to-47646-strike",
     "title": "Bitcoin Price Slides to $47,646 After U.S. Strike on Cuba and China Chip Curbs, Surrendering Its Christmas Move Above $50,000",
     "title_en": "Bitcoin Price Slides to $47,646 After U.S. Strike on Cuba and China Chip Curbs, Surrendering Its Christmas Move Above $50,000",
