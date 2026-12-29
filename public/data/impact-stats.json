@@ -21,10 +21,10 @@
   },
   {
     "event_type": "hack",
-    "sample_size": 0,
-    "sample_size_1h": 0,
+    "sample_size": 1,
+    "sample_size_1h": 1,
     "sample_size_24h": 0,
-    "avg_abs_move_1h": null,
+    "avg_abs_move_1h": 0.5,
     "avg_abs_move_24h": null,
     "directional_sample_size_24h": 0,
     "hit_rate_24h": null
@@ -43,11 +43,11 @@
     "event_type": "macro",
     "sample_size": 4,
     "sample_size_1h": 4,
-    "sample_size_24h": 2,
+    "sample_size_24h": 3,
     "avg_abs_move_1h": 0.464,
-    "avg_abs_move_24h": 3.797,
-    "directional_sample_size_24h": 0,
-    "hit_rate_24h": null
+    "avg_abs_move_24h": 2.558,
+    "directional_sample_size_24h": 1,
+    "hit_rate_24h": 0
   },
   {
     "event_type": "upgrade",
@@ -61,10 +61,10 @@
   },
   {
     "event_type": "other",
-    "sample_size": 5,
-    "sample_size_1h": 5,
+    "sample_size": 6,
+    "sample_size_1h": 6,
     "sample_size_24h": 2,
-    "avg_abs_move_1h": 0.307,
+    "avg_abs_move_1h": 0.34,
     "avg_abs_move_24h": 2.568,
     "directional_sample_size_24h": 0,
     "hit_rate_24h": null
