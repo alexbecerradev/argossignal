@@ -13,9 +13,9 @@
     "impact_predicted": 2,
     "sample_size": 9,
     "sample_size_1h": 9,
-    "sample_size_24h": 4,
+    "sample_size_24h": 5,
     "avg_abs_move_1h": 0.415,
-    "avg_abs_move_24h": 3.402,
+    "avg_abs_move_24h": 2.878,
     "directional_sample_size_24h": 0,
     "hit_rate_24h": null
   },
