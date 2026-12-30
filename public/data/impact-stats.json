@@ -43,11 +43,11 @@
     "event_type": "macro",
     "sample_size": 4,
     "sample_size_1h": 4,
-    "sample_size_24h": 3,
+    "sample_size_24h": 4,
     "avg_abs_move_1h": 0.464,
-    "avg_abs_move_24h": 2.558,
-    "directional_sample_size_24h": 1,
-    "hit_rate_24h": 0
+    "avg_abs_move_24h": 2.078,
+    "directional_sample_size_24h": 2,
+    "hit_rate_24h": 0.5
   },
   {
     "event_type": "upgrade",
