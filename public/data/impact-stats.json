@@ -23,11 +23,11 @@
     "event_type": "hack",
     "sample_size": 1,
     "sample_size_1h": 1,
-    "sample_size_24h": 0,
+    "sample_size_24h": 1,
     "avg_abs_move_1h": 0.5,
-    "avg_abs_move_24h": null,
-    "directional_sample_size_24h": 0,
-    "hit_rate_24h": null
+    "avg_abs_move_24h": 0.768,
+    "directional_sample_size_24h": 1,
+    "hit_rate_24h": 0
   },
   {
     "event_type": "listing",
@@ -63,10 +63,10 @@
     "event_type": "other",
     "sample_size": 8,
     "sample_size_1h": 8,
-    "sample_size_24h": 3,
+    "sample_size_24h": 4,
     "avg_abs_move_1h": 0.268,
-    "avg_abs_move_24h": 1.816,
-    "directional_sample_size_24h": 0,
-    "hit_rate_24h": null
+    "avg_abs_move_24h": 1.554,
+    "directional_sample_size_24h": 1,
+    "hit_rate_24h": 1
   }
 ]
