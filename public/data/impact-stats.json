@@ -51,11 +51,11 @@
   },
   {
     "event_type": "upgrade",
-    "sample_size": 2,
-    "sample_size_1h": 2,
-    "sample_size_24h": 2,
-    "avg_abs_move_1h": 0.666,
-    "avg_abs_move_24h": 2.255,
+    "sample_size": 1,
+    "sample_size_1h": 1,
+    "sample_size_24h": 1,
+    "avg_abs_move_1h": 1.155,
+    "avg_abs_move_24h": 2.848,
     "directional_sample_size_24h": 1,
     "hit_rate_24h": 1
   },
