@@ -937,15 +937,17 @@
     "price_t0_at": "2026-12-29T14:00:04.103Z",
     "quote_t0_at": "2026-12-29T13:59:14.000Z",
     "price_1h": 48277,
-    "price_24h": null,
+    "price_24h": 48767,
     "move_1h_pct": 0.0373,
-    "move_24h_pct": null,
+    "move_24h_pct": 1.0527,
     "id": 222,
     "created_at": "2026-12-29T14:00:09.700Z",
     "status_1h": "measured",
-    "status_24h": "pending",
+    "status_24h": "measured",
     "price_1h_at": "2026-12-29T15:06:31.000Z",
-    "received_1h_at": "2026-12-29T15:07:00.866Z"
+    "received_1h_at": "2026-12-29T15:07:00.866Z",
+    "price_24h_at": "2026-12-30T14:05:55.000Z",
+    "received_24h_at": "2026-12-30T14:07:00.728Z"
   },
   {
     "url": "https://bitcoinmagazine.com/news/putin-signs-law-making-illegal-crypto-min",
@@ -970,15 +972,17 @@
     "price_t0_at": "2026-12-29T14:00:05.520Z",
     "quote_t0_at": "2026-12-29T13:59:14.000Z",
     "price_1h": 48277,
-    "price_24h": null,
+    "price_24h": 48767,
     "move_1h_pct": 0.0373,
-    "move_24h_pct": null,
+    "move_24h_pct": 1.0527,
     "id": 223,
     "created_at": "2026-12-29T14:00:09.700Z",
     "status_1h": "measured",
-    "status_24h": "pending",
+    "status_24h": "measured",
     "price_1h_at": "2026-12-29T15:06:31.000Z",
-    "received_1h_at": "2026-12-29T15:07:00.965Z"
+    "received_1h_at": "2026-12-29T15:07:00.965Z",
+    "price_24h_at": "2026-12-30T14:05:55.000Z",
+    "received_24h_at": "2026-12-30T14:07:00.835Z"
   },
   {
     "url": "https://bitcoinmagazine.com/news/kazakhstan-launches-first-bitcoin",
