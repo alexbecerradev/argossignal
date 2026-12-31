@@ -41,11 +41,11 @@
   },
   {
     "event_type": "macro",
-    "sample_size": 4,
-    "sample_size_1h": 4,
-    "sample_size_24h": 4,
-    "avg_abs_move_1h": 0.464,
-    "avg_abs_move_24h": 2.078,
+    "sample_size": 3,
+    "sample_size_1h": 3,
+    "sample_size_24h": 3,
+    "avg_abs_move_1h": 0.553,
+    "avg_abs_move_24h": 1.257,
     "directional_sample_size_24h": 2,
     "hit_rate_24h": 0.5
   },
@@ -61,11 +61,11 @@
   },
   {
     "event_type": "other",
-    "sample_size": 8,
-    "sample_size_1h": 8,
-    "sample_size_24h": 6,
-    "avg_abs_move_1h": 0.268,
-    "avg_abs_move_24h": 2.019,
+    "sample_size": 7,
+    "sample_size_1h": 7,
+    "sample_size_24h": 5,
+    "avg_abs_move_1h": 0.259,
+    "avg_abs_move_24h": 1.552,
     "directional_sample_size_24h": 2,
     "hit_rate_24h": 1
   }
