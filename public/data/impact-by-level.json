@@ -11,11 +11,11 @@
   },
   {
     "impact_predicted": 2,
-    "sample_size": 12,
-    "sample_size_1h": 12,
-    "sample_size_24h": 10,
-    "avg_abs_move_1h": 0.386,
-    "avg_abs_move_24h": 1.709,
+    "sample_size": 10,
+    "sample_size_1h": 10,
+    "sample_size_24h": 8,
+    "avg_abs_move_1h": 0.411,
+    "avg_abs_move_24h": 1.024,
     "directional_sample_size_24h": 5,
     "hit_rate_24h": 0.6
   },
